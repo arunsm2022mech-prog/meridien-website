@@ -305,7 +305,8 @@ ul, ol { margin: 0; padding: 0; }
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, rgba(2,10,46,.6) 0%, rgba(2,10,46,0) 26%, rgba(2,10,46,.2) 44%, rgba(2,10,46,.88) 72%, rgba(2,10,46,.96) 100%);
 }
-.explore-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.explore-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; text-shadow: 0 1px 10px rgba(2,10,46,.7); }
+.explore-top .arrow { filter: drop-shadow(0 1px 6px rgba(2,10,46,.7)); }
 .explore-num { font-size: 14px; font-weight: 700; color: var(--spark); }
 .explore-card .arrow { width: 26px; height: 26px; flex: none; transition: transform .45s var(--ease), color .3s; }
 /* Title size follows the card width, so long words always fit (the h3 is the size container: the card can't be, or it would lose its subgrid). */
