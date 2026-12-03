@@ -49,5 +49,3 @@ export const departments = [
   { id: 'events', members: [] },
   { id: 'training', members: [] },
 ];
-
-export const poster = { src: '/events/christmas-dinner-2026.jpg', w: 720, h: 1018 };

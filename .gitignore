@@ -13,3 +13,6 @@ dist
 /mentions-legales/
 
 *.zip
+
+# Downloaded at build time by scripts/photos.mjs
+/public/photos/

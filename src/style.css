@@ -285,21 +285,40 @@ ul, ol { margin: 0; padding: 0; }
 .panel-open p { margin: 24px 0 32px; max-width: 38ch; font-size: clamp(18px, 1.5vw, 21px); }
 .panel-open .btn { align-self: flex-start; }
 
-/* ---------- Explore cards (home) ---------- */
+/* ---------- Explore cards (home): photo cards ---------- */
 .explore { padding: clamp(90px, 11vw, 160px) 0; }
-.explore-grid { margin-top: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.explore-card {
-  position: relative; display: flex; flex-direction: column; min-height: 290px;
-  padding: 28px; border-radius: 28px; background: var(--surface); text-decoration: none;
-  transition: background .35s, color .35s, transform .35s var(--ease);
+.explore-grid {
+  margin-top: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  /* Each card uses three rows (photo space, title, text) shared with its neighbours, so titles line up. */
+  grid-auto-rows: minmax(clamp(180px, 17vw, 250px), auto) auto auto;
 }
+.explore-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0;
+  padding: 24px 26px 28px; border-radius: 28px; text-decoration: none;
+  color: var(--white); background: var(--ink-2);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.explore-media { position: absolute; inset: 0; z-index: -2; background: linear-gradient(150deg, var(--ink-2), var(--night)); }
+.explore-media img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.1s var(--ease); }
+.explore-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(2,10,46,.6) 0%, rgba(2,10,46,0) 26%, rgba(2,10,46,.2) 44%, rgba(2,10,46,.88) 72%, rgba(2,10,46,.96) 100%);
+}
+.explore-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .explore-num { font-size: 14px; font-weight: 700; color: var(--spark); }
-.explore-card h3 { margin-top: auto; font-size: clamp(28px, 2.4vw, 38px); }
-.explore-card p { margin-top: 12px; color: var(--muted); font-size: 16px; transition: color .35s; }
-.explore-card .arrow { position: absolute; top: 26px; right: 26px; width: 26px; height: 26px; }
-.explore-card:hover { background: var(--ink); color: var(--white); transform: translateY(-6px); }
-.explore-card:hover p { color: rgba(255,255,255,.75); }
+.explore-card .arrow { width: 26px; height: 26px; flex: none; transition: transform .45s var(--ease), color .3s; }
+/* Title size follows the card width, so long words always fit (the h3 is the size container: the card can't be, or it would lose its subgrid). */
+.explore-card h3 { align-self: end; padding-top: 18px; container-type: inline-size; }
+.explore-card h3 span { display: block; font-size: clamp(26px, 13cqi, 40px); }
+.explore-card p { margin-top: 10px; color: rgba(255,255,255,.82); font-size: 16px; }
+.explore-card:hover { transform: translateY(-6px); box-shadow: 0 34px 60px -34px rgba(2,10,46,.8); }
+.explore-card:hover .explore-media img { scale: 1.07; }
 .explore-card:hover .arrow { transform: translateX(4px) rotate(-45deg); color: var(--spark); }
+@supports not (grid-template-rows: subgrid) {
+  .explore-card { display: flex; flex-direction: column; min-height: 380px; }
+  .explore-card h3 { margin-top: auto; }
+}
 
 /* ---------- Projects page ---------- */
 .project-list { display: flex; flex-direction: column; gap: clamp(28px, 4vw, 48px); }
@@ -351,16 +370,46 @@ ul, ol { margin: 0; padding: 0; }
 .person-more { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 15px; box-shadow: inset 0 0 0 1.5px var(--line); background: transparent; border: 0; }
 .person-more:hover { transform: none; box-shadow: inset 0 0 0 1.5px var(--line); }
 
-.depts { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.dept { padding: 28px; border-radius: 28px; background: var(--bg); display: flex; flex-direction: column; transition: transform .35s var(--ease); }
-.dept:hover { transform: translateY(-4px); }
-.dept-num { font-size: 14px; font-weight: 700; color: var(--spark); }
-.dept h3 { margin-top: 40px; font-size: clamp(24px, 2vw, 30px); }
-.dept p { margin-top: 10px; color: var(--muted); font-size: 16px; }
-.dept .badge { align-self: flex-start; margin-top: auto; padding-top: 6px; background: var(--surface); }
-.dept p + .badge { margin-top: 20px; }
-.dept-members { list-style: none; margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+/* Department cards: photo, number, title, text, badge. Each card's five rows are shared with the
+   other cards on the same line (subgrid), so titles, texts and badges line up. */
+.depts { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+/* Five cards: one row on desktop, then 3 + 2 and 2 + 2 + 1 with the short row centred, then one column. */
+@media (max-width: 1180px) {
+  .depts { grid-template-columns: repeat(6, 1fr); }
+  .dept { grid-column: span 2; }
+  .dept:nth-child(4) { grid-column: 2 / span 2; }
+}
+@media (max-width: 700px) {
+  .depts { grid-template-columns: repeat(4, 1fr); }
+  .dept:nth-child(4) { grid-column: auto / span 2; }
+  .dept:nth-child(5) { grid-column: 2 / span 2; }
+}
+@media (max-width: 480px) {
+  .depts { grid-template-columns: 1fr; }
+  .dept:nth-child(n) { grid-column: auto; }
+}
+.dept {
+  grid-row: span 5; display: grid; grid-template-rows: subgrid; row-gap: 0;
+  padding: 10px 10px 24px; border-radius: 28px; background: var(--bg);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.dept:hover { transform: translateY(-4px); box-shadow: 0 30px 50px -36px rgba(5,17,67,.55); }
+.dept-media { display: block; aspect-ratio: 3 / 2; border-radius: 20px; overflow: hidden; background: linear-gradient(150deg, var(--ink-2), var(--night)); }
+.dept-media img { width: 100%; height: 100%; object-fit: cover; transition: scale 1.1s var(--ease); }
+.dept:hover .dept-media img { scale: 1.06; }
+.dept-num { margin: 20px 16px 0; font-size: 14px; font-weight: 700; color: var(--spark); }
+.dept h3 { align-self: end; margin: 12px 16px 0; container-type: inline-size; }
+.dept h3 span { display: block; font-size: clamp(20px, 12.5cqi, 30px); }
+.dept p { margin: 10px 16px 0; color: var(--muted); font-size: 16px; }
+.dept .badge, .dept-members { align-self: end; justify-self: start; margin: 20px 16px 0; }
+.dept .badge { background: var(--surface); }
+.dept-members { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .dept-members li { padding: 6px 12px; border-radius: 999px; background: var(--surface); font-weight: 600; font-size: 15px; }
+@supports not (grid-template-rows: subgrid) {
+  .dept { display: flex; flex-direction: column; }
+  .dept .badge, .dept-members { margin-top: auto; }
+  .dept p { margin-bottom: 20px; }
+}
 .team-groups { display: grid; gap: clamp(36px, 4vw, 56px); }
 .team-group h3 { display: flex; align-items: center; gap: 12px; font-size: clamp(24px, 2.2vw, 32px); margin-bottom: 18px; }
 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); flex: none; }
@@ -383,8 +432,8 @@ ul, ol { margin: 0; padding: 0; }
 .timeline-past .event time { color: var(--muted); }
 .event h3 { font-size: clamp(28px, 3vw, 42px); }
 .event p { margin-top: 10px; color: var(--muted); max-width: 46ch; }
-.event-poster { margin-top: 22px; width: min(300px, 100%); border-radius: 18px; box-shadow: 0 24px 50px -30px rgba(5,17,67,.6); transform: rotate(-2deg); transition: transform .5s var(--ease); }
-.event-poster:hover { transform: rotate(0) scale(1.02); }
+.event .event-venue { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: var(--text); font-weight: 600; font-size: 16px; }
+.event-venue svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--spark); }
 
 /* ---------- Membership ---------- */
 .membership { padding: clamp(80px, 10vw, 150px) 0; }
@@ -580,7 +629,7 @@ ul, ol { margin: 0; padding: 0; }
 }
 @media (max-width: 560px) {
   .explore-grid, .footer-grid { grid-template-columns: 1fr; }
-  .explore-card { min-height: 200px; }
+  .explore-grid { grid-auto-rows: minmax(200px, auto) auto auto; }
   .people { grid-template-columns: 1fr 1fr; }
   .people-large { grid-template-columns: 1fr; }
   .nav-brand span { font-size: 18px; }
@@ -621,7 +670,9 @@ ul, ol { margin: 0; padding: 0; }
   .project { border: 1px solid #bbb; }
   .footer { padding: 16pt 0 0 !important; border-top: 1px solid #999; }
   .footer-bottom { border-color: #999; }
-  .event-poster { transform: none; box-shadow: none; width: 140pt; }
+  .explore-media, .dept-media, .explore-card::before { display: none !important; }
+  .explore-card { color: #000 !important; background: #fff !important; border: 1px solid #bbb; padding: 12pt !important; }
+  .explore-card p { color: #333 !important; }
   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; word-break: break-all; }
   .footer a[href^="mailto"]::after { content: ""; }
 }

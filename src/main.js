@@ -202,10 +202,17 @@ if (document.fonts?.ready) document.fonts.ready.then(start); else start();
 const revealEls = gsap.utils.toArray('[data-reveal]');
 if (!reduced && revealEls.length) {
   const els = revealEls;
+  // Card photos start zoomed in and settle as their card appears (hover zoom uses CSS `scale`, so the two don't clash).
+  const photosIn = (list) => list.flatMap((el) => [...el.querySelectorAll('.explore-media img, .dept-media img')]);
   gsap.set(els, { autoAlpha: 0, y: 40 });
+  gsap.set(photosIn(els), { scale: 1.18 });
   ScrollTrigger.batch(els, {
     start: 'top 90%', once: true,
-    onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'expo.out', overwrite: true }),
+    onEnter: (batch) => {
+      gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'expo.out', overwrite: true });
+      const imgs = photosIn(batch);
+      if (imgs.length) gsap.to(imgs, { scale: 1, duration: 1.6, stagger: 0.07, ease: 'expo.out', clearProps: 'transform' });
+    },
   });
 }
 

@@ -21,6 +21,7 @@ export default {
     privacyLine: 'We only use these details to reply to you. See our <a href="{legal}#privacy">privacy notice</a>.',
     thanksFollow: 'While you wait, see what we are working on:',
     sendAnother: 'Send another',
+    venue: 'Venue:',
     comingSoon: 'Coming soon',
     tba: 'To be announced',
     progress: 'Reading progress',
@@ -192,7 +193,7 @@ export default {
           date: 'Saturday 28 November 2026',
           title: 'Christmas dinner',
           text: 'Dinner together in Reims, a Secret Santa and a walk through the Christmas market.',
-          posterAlt: 'Poster of the Méridien Christmas dinner on 28 November: dinner in Reims, Secret Santa, then the Christmas market',
+          venue: 'O’Grand Buffet, 1 Rue Francis Garnier, Reims',
         },
         halloween: {
           date: 'Friday 30 October 2026',
@@ -316,7 +317,9 @@ export default {
         hostTitle: 'Hosting',
         host: 'Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, United States. <a href="https://www.netlify.com">netlify.com</a>',
         ipTitle: 'Intellectual property',
-        ip: 'Texts, visuals and the Méridien logo belong to Méridien Brand Society. Client names and logos belong to their respective owners.',
+        ip: 'Texts, visuals and the Méridien logo belong to Méridien Brand Society, except the photos credited below. Client names and logos belong to their respective owners.',
+        photosTitle: 'Photos',
+        photos: 'From <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, free to use under the Unsplash License. Photographers: {names}.',
       },
       privacy: {
         title: 'Privacy notice',

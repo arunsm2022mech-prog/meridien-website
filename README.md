@@ -16,7 +16,8 @@ Every push to `main` is built and published by Netlify automatically.
 | Styles (light, dark, print) | `src/style.css` |
 | Animations, page transitions, menu, forms | `src/main.js` |
 | Home hero animation (WebGL) | `src/liquid.js` |
-| Images, logos, event posters | `public/` |
+| Images and logos | `public/` |
+| Card photos (home and team page) | `src/site/photos.js` (downloaded at build time) |
 
 `scripts/pages.mjs` builds every page in both languages and writes the language redirects (`public/_redirects`) before each build. It stops the build if a text exists in one language but not the other.
 
@@ -26,6 +27,7 @@ Every push to `main` is built and published by Netlify automatically.
 - **A project or team member:** edit `projects` in `src/site/data.js` (first names only).
 - **Department members:** add first names to `departments` in `src/site/data.js`.
 - **Online booking:** paste the Calendly link into `contact.calendly` in `src/site/data.js`.
+- **A card photo:** change its `id` in `src/site/photos.js` (any free Unsplash photo); the build downloads and resizes it.
 
 Commit and push to `main`: Netlify publishes within about a minute.
 

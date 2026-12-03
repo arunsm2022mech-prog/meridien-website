@@ -2,7 +2,8 @@
 // `t` is the language dictionary (src/i18n/*.js); text values are trusted HTML written by us.
 import { readFileSync } from 'node:fs';
 import { routes, SITE } from './routes.js';
-import { contact, projects, bureau, departments, poster } from './data.js';
+import { contact, projects, bureau, departments } from './data.js';
+import { photos, photoSizes, photoFile } from './photos.js';
 
 const symbols = readFileSync(new URL('./symbols.html', import.meta.url), 'utf8').trim();
 
@@ -18,7 +19,25 @@ const icons = {
   instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.7" cy="6.3" r="1.35"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   arrow: '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.8-6.2-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.4-6.8 11.6-6.8 11.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   check: '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="m15 27 7 7 15-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+// Card photos (src/site/photos.js). scripts/pages.mjs says which ones were downloaded;
+// a card whose photo is missing gets a plain coloured block instead.
+let photoOk = () => false;
+export function usePhotos(check) { photoOk = check; }
+
+// Decorative (alt=""): the card's own text already says what the photo shows.
+const photo = (group, key, sizes, cls) => {
+  if (!photos[group]?.[key] || !photoOk(group, key)) return `<span class="${cls} photo-empty" aria-hidden="true"></span>`;
+  const list = photoSizes[group];
+  const set = (ext) => list.map((s) => `${photoFile(group, key, s.w, ext)} ${s.w}w`).join(', ');
+  const big = list[list.length - 1];
+  return `<picture class="${cls}">
+            <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}" />
+            <img src="${photoFile(group, key, list[0].w, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="" loading="lazy" decoding="async" />
+          </picture>`;
 };
 
 const socials = (cls = 'socials') => `
@@ -214,10 +233,10 @@ function home(t, lang) {
 
   const card = (id, n) => `
         <a class="explore-card" href="${url(lang, id)}" data-reveal>
-          <span class="explore-num">0${n}</span>
-          <h3>${h.explore[id].title}</h3>
+          ${photo('explore', id, '(min-width: 1181px) 25vw, (min-width: 561px) 50vw, 100vw', 'explore-media')}
+          <span class="explore-top"><span class="explore-num">0${n}</span>${icons.arrow}</span>
+          <h3><span>${h.explore[id].title}</span></h3>
           <p>${h.explore[id].text}</p>
-          ${icons.arrow}
         </a>`;
 
   const body = `
@@ -319,8 +338,9 @@ function teamPage(t, lang) {
   const T = t.pages.team;
   const depts = departments.map((d, i) => `
         <li class="dept" data-reveal>
+          ${photo('dept', d.id, '(min-width: 1181px) 20vw, (min-width: 700px) 45vw, 92vw', 'dept-media')}
           <span class="dept-num">0${i + 1}</span>
-          <h3>${T.departments[d.id].title}</h3>
+          <h3><span>${T.departments[d.id].title}</span></h3>
           <p>${T.departments[d.id].text}</p>
           ${d.members.length
             ? `<ul class="dept-members">${d.members.map((m) => `<li>${m}</li>`).join('')}</ul>`
@@ -372,13 +392,13 @@ function teamPage(t, lang) {
 
 function sessionsPage(t, lang) {
   const S = t.pages.sessions;
-  const ev = (e, extra = '') => `
+  const ev = (e) => `
           <li class="event" data-reveal>
             <time>${e.date}</time>
             <div>
               <h3>${e.title}</h3>
               <p>${e.text}</p>
-              ${extra}
+              ${e.venue ? `<p class="event-venue">${icons.pin}<span><span class="visually-hidden">${t.ui.venue} </span>${e.venue}</span></p>` : ''}
             </div>
           </li>`;
   const body = `
@@ -402,7 +422,7 @@ function sessionsPage(t, lang) {
         <ol class="timeline timeline-upcoming">${ev(S.upcoming.networking)}
         </ol>
         <h2 class="section-title section-title-gap" data-reveal>${S.past.title}</h2>
-        <ol class="timeline timeline-past">${ev(S.past.christmas, `<img class="event-poster" src="${poster.src}" alt="${attr(S.past.christmas.posterAlt)}" width="${poster.w}" height="${poster.h}" loading="lazy" />`)}${ev(S.past.halloween)}
+        <ol class="timeline timeline-past">${ev(S.past.christmas)}${ev(S.past.halloween)}
         </ol>
       </div>
     </section>`;
@@ -546,6 +566,8 @@ function legalPage(t, lang) {
   const pv = L.privacy;
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const mail = `<a href="mailto:${contact.email}">${contact.email}</a>`;
+  const credits = Object.values(photos).flatMap((g) => Object.values(g))
+    .map((p) => `<a href="${p.page}" target="_blank" rel="noopener">${p.by}</a>`).join(', ');
   const body = `
     ${pageHero(L.hero)}
     <section class="section legal">
@@ -558,6 +580,7 @@ function legalPage(t, lang) {
             ${row(n.contactTitle, mail)}
             ${row(n.hostTitle, n.host)}
             ${row(n.ipTitle, n.ip)}
+            ${row(n.photosTitle, n.photos.replace('{names}', credits))}
           </dl>
         </div>
         <div id="privacy" data-section>

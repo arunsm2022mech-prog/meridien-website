@@ -24,6 +24,7 @@ export default {
     privacyLine: `Nous utilisons ces informations uniquement pour vous répondre. Voir notre <a href="{legal}#privacy">politique de confidentialité</a>.`,
     thanksFollow: `En attendant, découvrez nos projets${_}:`,
     sendAnother: 'Envoyer un autre message',
+    venue: `Lieu${_}:`,
     comingSoon: 'Bientôt',
     tba: 'À venir',
     progress: 'Progression de la lecture',
@@ -195,7 +196,7 @@ export default {
           date: 'Samedi 28 novembre 2026',
           title: 'Dîner de Noël',
           text: 'Un dîner ensemble à Reims, un Secret Santa et une balade au marché de Noël.',
-          posterAlt: `Affiche du dîner de Noël Méridien du 28 novembre${_}: dîner à Reims, Secret Santa, puis marché de Noël`,
+          venue: 'O’Grand Buffet, 1 Rue Francis Garnier, Reims',
         },
         halloween: {
           date: 'Vendredi 30 octobre 2026',
@@ -319,7 +320,9 @@ export default {
         hostTitle: 'Hébergement',
         host: 'Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis. <a href="https://www.netlify.com">netlify.com</a>',
         ipTitle: 'Propriété intellectuelle',
-        ip: 'Les textes, les visuels et le logo Méridien appartiennent à Méridien Brand Society. Les noms et logos des clients appartiennent à leurs propriétaires respectifs.',
+        ip: 'Les textes, les visuels et le logo Méridien appartiennent à Méridien Brand Society, sauf les photos créditées ci-dessous. Les noms et logos des clients appartiennent à leurs propriétaires respectifs.',
+        photosTitle: 'Photos',
+        photos: `Issues d’<a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, libres d’utilisation sous la licence Unsplash. Photographes${_}: {names}.`,
       },
       privacy: {
         title: 'Politique de confidentialité',

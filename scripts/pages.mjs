@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import fr from '../src/i18n/fr.js';
 import en from '../src/i18n/en.js';
 import { routes, fileFor } from '../src/site/routes.js';
-import { render } from '../src/site/render.js';
+import { render, usePhotos } from '../src/site/render.js';
+import { fetchPhotos } from './photos.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -23,6 +24,10 @@ const onlyEn = [...enKeys].filter((k) => !frKeys.has(k));
 if (onlyFr.length || onlyEn.length) {
   throw new Error(`Translation keys differ.\n  only in fr: ${onlyFr.join(', ') || '-'}\n  only in en: ${onlyEn.join(', ') || '-'}`);
 }
+
+// Card photos: downloaded once into public/photos/; a card without its photo shows a plain colour.
+const ready = await fetchPhotos();
+usePhotos((group, key) => ready.has(`${group}/${key}`));
 
 const dicts = { fr, en };
 let count = 0;
