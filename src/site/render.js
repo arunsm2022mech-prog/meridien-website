@@ -156,7 +156,7 @@ ${body}
 
   <footer class="footer">
     <p class="footer-line" aria-label="${attr(t.footer.line)}">
-      <span>${t.footer.w1}</span> <span>${t.footer.w2}</span> <span><em class="accent">${t.footer.w3}</em></span>
+      <span class="fw"><span>${t.footer.w1}</span></span> <span class="fw"><span>${t.footer.w2}</span></span> <span class="fw"><span><em class="accent">${t.footer.w3}</em></span></span>
     </p>
     <div class="footer-grid">
       <div class="footer-about">

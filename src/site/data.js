@@ -2,7 +2,7 @@
 // Text that changes with the language lives in src/i18n/fr.js and src/i18n/en.js.
 
 export const contact = {
-  email: 'contact@meridienbrandsociety.com',
+  email: 'meridienbrandsociety@gmail.com',
   linkedin: 'https://www.linkedin.com/company/meridien-brand-society/',
   instagram: 'https://www.instagram.com/meridienbrandsociety/',
   // Paste the Calendly booking link here when the account exists; the booking block then appears.

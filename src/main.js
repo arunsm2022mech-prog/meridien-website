@@ -250,11 +250,15 @@ mm.add({ desktop: '(min-width: 901px)', motion: '(prefers-reduced-motion: no-pre
   if (document.querySelector('.hoodie img')) {
     gsap.from('.hoodie img', { rotate: -4, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hoodie', start: 'top bottom', end: 'center center', scrub: true } });
   }
-  gsap.from('.footer-line span', {
-    xPercent: (i) => [-30, 20, -10][i], ease: 'none',
-    scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true },
-  });
 });
+
+// Footer line: each word rises into place once the footer comes into view (all screen sizes).
+if (!reduced) {
+  gsap.from('.footer-line .fw > span', {
+    yPercent: 110, duration: 1.1, stagger: 0.09, ease: 'expo.out',
+    scrollTrigger: { trigger: '.footer', start: 'top 85%', once: true },
+  });
+}
 
 /* ---------- Manifesto: words ink in as you read ---------- */
 const mText = document.querySelector('.manifesto-text');

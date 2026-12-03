@@ -523,8 +523,9 @@ ul, ol { margin: 0; padding: 0; }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--spark); color: var(--ink); padding: clamp(80px, 10vw, 140px) var(--gutter) 32px; overflow: hidden; }
-.footer-line { font-size: clamp(52px, 11vw, 200px); font-weight: 500; line-height: .95; letter-spacing: -0.045em; }
-.footer-line span { display: inline-block; }
+.footer-line { font-size: clamp(48px, 11vw, 200px); font-weight: 500; line-height: 1; letter-spacing: -0.045em; }
+.footer-line .fw { display: inline-block; vertical-align: top; clip-path: inset(-0.4em -0.6em 0 -0.6em); }
+.footer-line .fw > span { display: inline-block; }
 .footer-line .accent { color: var(--white); letter-spacing: -0.02em; }
 .footer .mark-spark { fill: var(--white); }
 .footer-grid { margin-top: clamp(56px, 7vw, 96px); display: grid; grid-template-columns: 1.4fr 1fr .9fr 1.5fr; gap: 32px; }
