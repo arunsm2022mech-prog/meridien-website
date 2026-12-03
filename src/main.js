@@ -6,21 +6,32 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createLiquid } from './liquid.js';
+import { routes } from './site/routes.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
+const lang = root.lang === 'en' ? 'en' : 'fr';
+const page = document.body.dataset.page || 'home';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const arriving = root.classList.contains('arriving');
 if (reduced) root.classList.add('reduced');
 
-// Arrived here from the FR/EN switch: the inline script in <head> already hid the loader.
-const quick = root.classList.contains('quick');
-try { sessionStorage.removeItem('mbs-quick-intro'); } catch {}
+// The page is ready to animate: cancel the "slow loading" timer from <head>.
+clearTimeout(window.__mbsSlow);
+const loaderWasShown = root.classList.contains('slow');
+const navH = () => parseFloat(getComputedStyle(root).getPropertyValue('--nav-h')) || 68;
 
-// Section to land on after load (e.g. /en/#membership from the language switch).
+/* ---------- Old one-page links (/#membership etc.) now live on their own pages ---------- */
+if (page === 'home') {
+  const moved = { membership: 'membership', join: 'membership', events: 'sessions', partner: 'work' };
+  const target = moved[location.hash.slice(1)];
+  if (target) location.replace(routes[target][lang] + (location.hash === '#join' ? '#join' : ''));
+}
+
+// Section to land on after load (e.g. /en/membership/#join).
 const landing = location.hash.slice(1);
 if (landing && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
-const anchorOffset = (id) => (id === 'partner' || id === 'membership' || id === 'events' ? -70 : 0);
 
 /* ---------- Smooth scroll ---------- */
 let lenis = null;
@@ -30,8 +41,11 @@ if (!reduced) {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+const scrollToEl = (el, immediate = false) => {
+  if (lenis) lenis.scrollTo(el === document.body ? 0 : el, { offset: -(navH() + 12), immediate, force: true });
+  else el.scrollIntoView();
+};
 
-// anchor links
 document.querySelectorAll('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href');
@@ -39,167 +53,207 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => {
     if (!el) return;
     e.preventDefault();
     closeMenu();
-    if (lenis) lenis.scrollTo(id === '#top' ? 0 : el, { offset: anchorOffset(id.slice(1)) });
-    else el.scrollIntoView();
+    scrollToEl(el);
   });
 });
+
+/* ---------- Page-change animation: a navy curtain covers the page, then lifts on the next one ---------- */
+const curtain = document.querySelector('.curtain');
+function leave(href) {
+  if (reduced || !curtain) { location.href = href; return; }
+  try { sessionStorage.setItem('mbs-nav', '1'); } catch {}
+  curtain.classList.add('leaving');
+  setTimeout(() => { location.href = href; }, 480);
+}
+function isPageLink(a) {
+  if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return false;
+  const u = new URL(a.href, location.href);
+  if (u.origin !== location.origin || u.pathname === location.pathname) return false;
+  return !/\.(pdf|jpe?g|png|svg|zip)$/i.test(u.pathname);
+}
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href]');
+  if (!a || !isPageLink(a)) return;
+  e.preventDefault();
+  leave(a.href);
+});
+// Coming back with the browser's Back button restores the old page as it was: lift the curtain.
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  curtain?.classList.remove('leaving');
+  root.classList.remove('arriving', 'slow');
+  try { sessionStorage.removeItem('mbs-nav'); } catch {}
+});
+if (arriving) setTimeout(() => root.classList.remove('arriving'), 1000);
 
 /* ---------- Mobile menu ---------- */
 const toggle = document.querySelector('.nav-toggle');
 const menu = document.getElementById('mobile-menu');
-const menuLabel = toggle.dataset.menu || 'Menu';
-const closeLabel = toggle.dataset.close || 'Close';
 function closeMenu() {
-  if (menu.hidden) return;
-  menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = menuLabel;
+  if (!menu || menu.hidden) return;
+  menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = toggle.dataset.menu;
   lenis?.start();
+  updateFab();
 }
-toggle.addEventListener('click', () => {
+toggle?.addEventListener('click', () => {
   const open = menu.hidden;
   menu.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.textContent = open ? closeLabel : menuLabel;
+  toggle.textContent = open ? toggle.dataset.close : toggle.dataset.menu;
   if (open) lenis?.stop(); else lenis?.start();
+  updateFab();
 });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
-/* ---------- Language switch (FR / EN) ---------- */
-// Netlify sends non-French browsers from / to /en/. The nf_lang cookie overrides that,
-// so a visitor's own choice sticks. We also keep their place on the page.
+/* ---------- Language switch: remember the choice and keep the visitor's place ---------- */
+// Netlify sends non-French browsers to the English pages. The nf_lang cookie overrides that.
 function currentSection() {
   let found = '';
-  for (const id of ['projects', 'membership', 'events', 'partner']) {
-    const el = document.getElementById(id);
-    if (el && el.getBoundingClientRect().top <= innerHeight * 0.35) found = id;
-  }
+  document.querySelectorAll('[data-section][id]').forEach((el) => {
+    if (el.getBoundingClientRect().top <= innerHeight * 0.35) found = el.id;
+  });
   return found;
 }
-document.querySelectorAll('.lang-opt').forEach((a) => {
+document.querySelectorAll('.lang-opt, .footer-lang').forEach((a) => {
   a.addEventListener('click', (e) => {
-    if (a.hasAttribute('aria-current')) { e.preventDefault(); return; }
+    e.preventDefault();
+    if (a.hasAttribute('aria-current')) return;
     const secure = location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `nf_lang=${a.dataset.lang}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-    try { sessionStorage.setItem('mbs-quick-intro', '1'); } catch {}
     const section = currentSection();
-    if (section) { e.preventDefault(); location.href = `${a.getAttribute('href')}#${section}`; }
+    leave(a.getAttribute('href') + (section ? `#${section}` : ''));
   });
 });
 
-/* ---------- Nav colour by section ---------- */
-const nav = document.querySelector('.nav');
-function under(sel) {
-  const r = document.querySelector(sel).getBoundingClientRect();
-  return r.top <= 40 && r.bottom > 40;
+/* ---------- Mobile reading progress bar ---------- */
+const bar = document.querySelector('.progress span');
+const barWrap = document.querySelector('.progress');
+let barTick = false;
+function updateProgress() {
+  barTick = false;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+  if (bar) bar.style.transform = `scaleX(${p})`;
+  barWrap?.setAttribute('aria-valuenow', String(Math.round(p * 100)));
 }
-function updateNav() {
-  const top = window.scrollY < 40;
-  const clear = under('.projects');
-  const dark = !clear && (under('.hero') || under('.partner'));
-  nav.classList.toggle('is-clear', !top && clear);
-  nav.classList.toggle('is-dark', !top && dark);
-  nav.classList.toggle('is-solid', !top && !clear && !dark);
+window.addEventListener('scroll', () => { if (!barTick) { barTick = true; requestAnimationFrame(updateProgress); } }, { passive: true });
+
+/* ---------- Floating button ---------- */
+const fab = document.querySelector('.fab');
+const footer = document.querySelector('.footer');
+let fabBlocked = false;
+let footerSeen = false;
+function updateFab() {
+  if (!fab) return;
+  const show = scrollY > innerHeight * 0.6 && !fabBlocked && !footerSeen && (!menu || menu.hidden);
+  fab.classList.toggle('show', show);
+  fab.toggleAttribute('inert', !show);
 }
-window.addEventListener('scroll', updateNav, { passive: true });
-updateNav();
-
-/* ---------- Liquid hero + intro ---------- */
-const hero = document.querySelector('.hero');
-const liquid = createLiquid(document.querySelector('.liquid'), {
-  onFail: () => hero.classList.add('no-webgl'),
-});
-
-function intro() {
-  const tl = gsap.timeline();
-  const loader = document.querySelector('.loader');
-  if (reduced) {
-    liquid.reveal = 1; liquid.redraw?.();
-    loader?.remove();
-    return;
-  }
-  if (quick) {
-    // Short version after switching language: no loader, quick reveal.
-    loader?.remove();
-    gsap.to(liquid, { reveal: 1, duration: 1.4, ease: 'power2.out' });
-    gsap.from(['.hero-eyebrow', '.hero-title', '.hero-sub', '.hero-ctas'], {
-      autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.06, ease: 'power3.out',
+if (fab) {
+  const hideEl = fab.dataset.hideWhen && document.querySelector(fab.dataset.hideWhen);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.target === footer) footerSeen = en.isIntersecting;
+      else fabBlocked = en.isIntersecting;
     });
-    return;
-  }
+    updateFab();
+  });
+  if (hideEl) io.observe(hideEl);
+  if (footer) io.observe(footer);
+  window.addEventListener('scroll', updateFab, { passive: true });
+  updateFab();
+}
+
+/* ---------- Home: liquid hero ---------- */
+const hero = document.querySelector('.hero');
+let liquid = { reveal: 0, scroll: 0 };
+if (hero) {
+  if (root.classList.contains('lite')) hero.classList.add('no-webgl');
+  else liquid = createLiquid(hero.querySelector('.liquid'), { onFail: () => hero.classList.add('no-webgl') });
+}
+
+function introHome() {
+  if (reduced) { liquid.reveal = 1; liquid.redraw?.(); root.classList.remove('slow', 'pre'); return; }
   gsap.set('.hero-title .line > span', { yPercent: 110 });
   gsap.set(['.hero-eyebrow', '.hero-sub p', '.hero-ctas'], { autoAlpha: 0, y: 20 });
-  tl.from('.loader-body', { scale: 0.6, autoAlpha: 0, duration: 0.6, ease: 'back.out(1.6)', transformOrigin: '50% 50%' })
-    .from('.loader-spark', { scale: 0, rotate: -180, duration: 0.6, ease: 'back.out(2.2)' }, '-=0.25')
-    .to('.loader-spark', { scale: 1.35, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' })
-    .to(loader, { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '+=0.1')
-    .add(() => loader.remove())
-    .to(liquid, { reveal: 1, duration: 2.6, ease: 'power2.inOut' }, '-=0.6')
+  root.classList.remove('pre');
+  const tl = gsap.timeline({ delay: arriving ? 0.3 : 0.05 });
+  if (loaderWasShown) tl.add(() => root.classList.remove('slow')).to({}, { duration: 0.3 });
+  tl.to(liquid, { reveal: 1, duration: arriving ? 1.8 : 2.6, ease: 'power2.inOut' })
     .to('.hero-eyebrow', { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '<0.1')
     .to('.hero-title .line > span', { yPercent: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out' }, '<0.1')
     .to(['.hero-sub p', '.hero-ctas'], { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, '<0.45');
 }
 
-if (document.fonts?.ready) document.fonts.ready.then(intro); else intro();
+function introPage() {
+  root.classList.remove('slow');
+  if (reduced) { root.classList.remove('pre'); return; }
+  gsap.from(['.page-hero .eyebrow', '.page-title', '.page-lede'], {
+    autoAlpha: 0, y: 34, duration: 1, stagger: 0.1, ease: 'expo.out', delay: arriving ? 0.3 : 0.05,
+    onStart: () => root.classList.remove('pre'),
+  });
+}
+
+const start = () => (hero ? introHome() : introPage());
+if (document.fonts?.ready) document.fonts.ready.then(start); else start();
+
+/* ---------- Scroll reveals for cards and sections ---------- */
+const revealEls = gsap.utils.toArray('[data-reveal]');
+if (!reduced && revealEls.length) {
+  const els = revealEls;
+  gsap.set(els, { autoAlpha: 0, y: 40 });
+  ScrollTrigger.batch(els, {
+    start: 'top 90%', once: true,
+    onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'expo.out', overwrite: true }),
+  });
+}
 
 /* ---------- Scroll scenes ---------- */
 const mm = gsap.matchMedia();
-
-mm.add({ desktop: '(min-width: 901px)', mobile: '(max-width: 900px)', motion: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
+mm.add({ desktop: '(min-width: 901px)', motion: '(prefers-reduced-motion: no-preference)' }, (ctx) => {
   const { desktop, motion } = ctx.conditions;
+  if (!motion) return;
 
-  if (motion) {
-    // ribbons stretch and lift as you leave the hero
-    gsap.to(liquid, {
-      scroll: 1, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-    });
-    gsap.to('.hero-inner', {
-      yPercent: -18, autoAlpha: 0.2, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-    });
+  if (hero) {
+    gsap.to(liquid, { scroll: 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-inner', { yPercent: -18, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
   }
 
-  // projects: horizontal journey on desktop
-  if (desktop && motion) {
-    const track = document.querySelector('.projects-track');
+  const pageHero = document.querySelector('.page-hero');
+  if (pageHero) {
+    gsap.to('.page-hero-inner', { yPercent: -12, autoAlpha: 0.35, ease: 'none', scrollTrigger: { trigger: pageHero, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.meridians', { rotate: 18, ease: 'none', scrollTrigger: { trigger: pageHero, start: 'top top', end: 'bottom top', scrub: true } });
+  }
+
+  // home projects: horizontal journey on desktop
+  const track = document.querySelector('.projects-track');
+  if (desktop && track) {
     const distance = () => track.scrollWidth - window.innerWidth;
     const tween = gsap.to(track, {
       x: () => -distance(), ease: 'none',
-      scrollTrigger: {
-        trigger: '.projects', start: 'top top', end: () => '+=' + distance(),
-        pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
-      },
+      scrollTrigger: { trigger: '.projects', start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
     });
-    // each route draws as its panel arrives
     document.querySelectorAll('.panel-client .route path').forEach((p) => {
       const len = p.getTotalLength();
-      gsap.fromTo(p, { strokeDashoffset: len, strokeDasharray: `6 8` }, {
+      gsap.fromTo(p, { strokeDashoffset: len, strokeDasharray: '6 8' }, {
         strokeDashoffset: 0, ease: 'none',
         scrollTrigger: { trigger: p.closest('.panel'), containerAnimation: tween, start: 'left 80%', end: 'left 20%', scrub: true },
       });
     });
-    document.querySelectorAll('.client-logo img').forEach((n) => {
-      gsap.from(n, {
-        xPercent: 12, ease: 'none',
-        scrollTrigger: { trigger: n.closest('.panel'), containerAnimation: tween, start: 'left right', end: 'left left', scrub: true },
-      });
+    document.querySelectorAll('.client-logo').forEach((n) => {
+      gsap.from(n, { xPercent: 12, ease: 'none', scrollTrigger: { trigger: n.closest('.panel'), containerAnimation: tween, start: 'left right', end: 'left left', scrub: true } });
     });
-    gsap.from('.open-mark', {
-      rotate: -200, scale: 0.4, ease: 'none',
-      scrollTrigger: { trigger: '.panel-open', containerAnimation: tween, start: 'left right', end: 'left 30%', scrub: true },
-    });
+    gsap.from('.open-mark', { rotate: -200, scale: 0.4, ease: 'none', scrollTrigger: { trigger: '.panel-open', containerAnimation: tween, start: 'left right', end: 'left 30%', scrub: true } });
   }
 
-  if (motion) {
-    // hoodie gentle swing in
-    gsap.from('.hoodie img', {
-      rotate: -4, scale: 0.92, ease: 'none',
-      scrollTrigger: { trigger: '.hoodie', start: 'top bottom', end: 'center center', scrub: true },
-    });
-    // footer line slides apart
-    gsap.from('.footer-line span', {
-      xPercent: (i) => [-30, 20, -10][i], ease: 'none',
-      scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true },
-    });
+  if (document.querySelector('.hoodie img')) {
+    gsap.from('.hoodie img', { rotate: -4, scale: 0.92, ease: 'none', scrollTrigger: { trigger: '.hoodie', start: 'top bottom', end: 'center center', scrub: true } });
   }
+  gsap.from('.footer-line span', {
+    xPercent: (i) => [-30, 20, -10][i], ease: 'none',
+    scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true },
+  });
 });
 
 /* ---------- Manifesto: words ink in as you read ---------- */
@@ -216,8 +270,8 @@ if (mText && !reduced) {
       spans.forEach((s, i) => s.classList.toggle('on', i < n));
     },
   });
-} else {
-  document.documentElement.classList.add('no-split');
+} else if (mText) {
+  mText.querySelectorAll('.w').forEach((s) => s.classList.add('on'));
 }
 
 /* ---------- Magnetic primary button ---------- */
@@ -234,10 +288,9 @@ if (!reduced && matchMedia('(hover: hover)').matches) {
   });
 }
 
-/* ---------- Forms (Netlify Forms via AJAX) ---------- */
-const hoodieRadios = document.querySelectorAll('input[name="hoodie"]');
+/* ---------- Forms (Netlify Forms) with a thank-you message ---------- */
 const sizeField = document.querySelector('.field-size');
-hoodieRadios.forEach((r) => r.addEventListener('change', () => {
+document.querySelectorAll('input[name="hoodie"]').forEach((r) => r.addEventListener('change', () => {
   const yes = document.querySelector('input[name="hoodie"]:checked')?.value === 'Yes';
   sizeField.hidden = !yes;
   sizeField.querySelector('select').required = yes;
@@ -246,14 +299,16 @@ hoodieRadios.forEach((r) => r.addEventListener('change', () => {
 
 document.querySelectorAll('form[data-netlify]').forEach((form) => {
   const status = form.querySelector('.form-status');
+  const thanks = form.querySelector('.thanks');
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('button[type="submit"]');
     status.className = 'form-status';
-    status.textContent = form.dataset.sending || 'Sending…';
+    status.textContent = form.dataset.sending;
     btn.disabled = true;
     try {
-      const res = await fetch('/', {
+      // Post to this page's own address: it has no language redirect in front of it.
+      const res = await fetch(location.pathname, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams(new FormData(form)).toString(),
@@ -261,24 +316,58 @@ document.querySelectorAll('form[data-netlify]').forEach((form) => {
       if (!res.ok) throw new Error(res.status);
       form.reset();
       if (sizeField && form.contains(sizeField)) sizeField.hidden = true;
-      status.classList.add('ok');
-      status.textContent = form.dataset.success;
+      status.textContent = '';
+      form.classList.add('is-sent');
+      thanks.hidden = false;
+      thanks.focus({ preventScroll: true });
+      scrollToEl(form);
+      ScrollTrigger.refresh();
     } catch {
       status.classList.add('err');
-      status.textContent = form.dataset.error || "That didn't send. Check your connection and try again.";
+      status.textContent = form.dataset.error;
     } finally {
       btn.disabled = false;
     }
   });
+  thanks?.querySelector('.thanks-again')?.addEventListener('click', () => {
+    form.classList.remove('is-sent');
+    thanks.hidden = true;
+    form.querySelector('input:not([type=hidden]):not([name=bot-field])')?.focus();
+    ScrollTrigger.refresh();
+  });
 });
+
+/* ---------- Booking calendar (loads only when a company asks for it, so no third-party cookies before) ---------- */
+document.querySelectorAll('[data-calendly]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const slot = btn.parentElement.querySelector('.calendly-slot');
+    slot.hidden = false;
+    btn.hidden = true;
+    const s = document.createElement('script');
+    s.src = 'https://assets.calendly.com/assets/external/widget.js';
+    s.onload = () => window.Calendly?.initInlineWidget({ url: btn.dataset.calendly, parentElement: slot });
+    document.head.appendChild(s);
+  });
+});
+
+/* ---------- Weak or lost connection ---------- */
+const toast = document.querySelector('.toast');
+const setOffline = () => { if (toast) toast.hidden = navigator.onLine; };
+window.addEventListener('offline', setOffline);
+window.addEventListener('online', setOffline);
+setOffline();
+
+/* ---------- Printing: open every answer so nothing is cut off ---------- */
+let closedQa = [];
+window.addEventListener('beforeprint', () => {
+  closedQa = [...document.querySelectorAll('details:not([open])')];
+  closedQa.forEach((d) => { d.open = true; });
+});
+window.addEventListener('afterprint', () => { closedQa.forEach((d) => { d.open = false; }); });
 
 window.addEventListener('load', () => {
   ScrollTrigger.refresh();
-  // Land on the requested section once the pinned layout is measured.
+  updateProgress();
   const el = landing && document.getElementById(landing);
-  if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: anchorOffset(landing), immediate: true, force: true });
-  else el.scrollIntoView();
-  ScrollTrigger.update();
-  updateNav();
+  if (el) { scrollToEl(el, true); ScrollTrigger.update(); }
 });

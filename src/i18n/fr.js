@@ -1,4 +1,4 @@
-// French copy for / (the default page). Keys must match src/i18n/en.js (scripts/pages.mjs checks this).
+// French text for / (the default). Keys must match src/i18n/en.js (scripts/pages.mjs checks this).
 // Values are inserted as HTML, so <em class="accent"> and <strong> work.
 // French typography: a non-breaking space ( ) goes before ? ! : and between a price and €.
 const _ = ' ';
@@ -7,13 +7,7 @@ export default {
   lang: 'fr',
   locale: 'fr_FR',
   altLocale: 'en_GB',
-  url: 'https://www.meridienbrandsociety.com/',
-
-  meta: {
-    title: 'Méridien Brand Society',
-    description: 'Méridien est le club de stratégie de marque de NEOMA Business School, à Reims. Des équipes d’étudiants multiculturelles qui guident les marques vers des marchés inexplorés.',
-    ogDescription: 'Guider les marques vers des marchés inexplorés. Le club de stratégie de marque de NEOMA Business School, à Reims.',
-  },
+  siteName: 'Méridien Brand Society',
 
   ui: {
     skip: 'Aller au contenu',
@@ -26,111 +20,33 @@ export default {
     honeypot: 'Laissez ce champ vide',
     sending: 'Envoi…',
     sendError: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.',
+    offline: 'Vous êtes hors ligne. Certains contenus ne se chargeront qu’une fois la connexion rétablie.',
+    privacyLine: `Nous utilisons ces informations uniquement pour vous répondre. Voir notre <a href="{legal}#privacy">politique de confidentialité</a>.`,
+    thanksFollow: `En attendant, découvrez nos projets${_}:`,
+    sendAnother: 'Envoyer un autre message',
+    comingSoon: 'Bientôt',
+    tba: 'À venir',
+    progress: 'Progression de la lecture',
   },
 
   nav: {
+    home: 'Accueil',
     projects: 'Projets',
+    team: 'Équipe',
+    sessions: 'Sessions & événements',
     membership: 'Adhésion',
-    events: 'Événements',
-    brief: 'Proposer un brief',
+    work: 'Travailler avec nous',
   },
 
-  hero: {
-    eyebrow: 'Le club de stratégie de marque de NEOMA Business School',
-    line1: 'Guider les marques',
-    line2: 'vers des marchés inexplorés.',
-    sub1: `Des étudiants venus de plusieurs continents, sur de vrais briefs pour de vraies entreprises, à${_}Reims.`,
-    sub2: 'Plusieurs regards. Un seul cap.',
-    ctaBrief: 'Confiez-nous un brief',
-    ctaJoin: 'Devenir membre',
-  },
+  fab: { join: 'Rejoindre Méridien', work: 'Travailler avec nous' },
 
-  manifesto: {
-    title: 'Qui sommes-nous',
-    text: 'Nous venons de plusieurs continents, de l’ingénierie au management. Nous parlons des langues différentes et raisonnons avec des cadres différents. Réunis autour d’un même brief, ces regards produisent une stratégie plus affûtée qu’aucun point de vue ne pourrait atteindre seul.',
-  },
-
-  projects: {
-    title: 'Ce semestre, trois équipes ont <em class="accent">un vrai client.</em>',
-    intro: 'Chaque équipe projet accompagne une entreprise pendant tout le semestre, de l’étude de marché aux recommandations.',
-    bioli: {
-      origin: 'Cosmétique danoise',
-      lead: 'Équipe menée par Abir',
-      brief: `Une marque danoise de soins de la peau qui explore le marché français. Qui est l’acheteur français, et que doit lui dire Bioli pour le convaincre${_}?`,
-    },
-    flaneries: {
-      origin: 'Festival de musique à Reims',
-      lead: 'Équipe menée par Aditi',
-      brief: 'Le festival de musique de Reims veut renouveler son public et toucher une génération plus jeune.',
-    },
-    rosy: {
-      origin: 'Alimentation animale chinoise',
-      lead: 'Équipe menée par Sirine',
-      brief: 'Un grand groupe chinois d’alimentation animale qui se développe et renforce sa présence en France.',
-    },
-    open: {
-      title: 'Quatre chefs de projet cherchent encore <em class="accent">un client.</em>',
-      text: `Votre marque arrive en France, vise un nouveau public ou repense son positionnement${_}? L’une de nos équipes peut s’en charger.`,
-      cta: 'Proposer un brief',
-    },
-  },
-
-  membership: {
-    title: 'Les avantages membres',
-    intro: 'Méridien fonctionne désormais avec une adhésion officielle. Les membres restent dans l’association et dans le groupe de discussion, et accèdent à tout ce qui suit.',
-    b1: { title: 'Opportunités de carrière', text: 'Nous recommandons nos membres pour des stages et d’autres postes, selon leur profil, leurs compétences et leur implication.' },
-    b2: { title: 'De vrais projets', text: 'Rejoignez une équipe projet, pilotez un futur projet et travaillez sur de vrais enjeux pour de vraies entreprises.' },
-    b3: { title: 'Les pôles', text: 'Engagez-vous dans les pôles qui font tourner Méridien et aidez le club à grandir.' },
-    b4: { title: 'Méridien Sessions', text: 'Des ateliers, ainsi que les formations, présentations et supports internes que nous utilisons sur nos projets.' },
-    b5: { title: 'Événements et networking', text: 'Des soirées entre membres, et des événements de networking avec des professionnels et des entreprises.' },
-    join: 'Rejoindre Méridien',
-    price1: `15${_}€`,
-    label1: 'Un semestre',
-    price2: `25${_}€`,
-    label2: 'Année complète',
-    hoodie: {
-      alt: `Hoodie Méridien bleu marine${_}: petit logo devant, grand logo et inscription Méridien Brand Society au dos`,
-      name: 'Le hoodie Méridien',
-      price: `<s>30${_}€</s> 25${_}€ avec votre adhésion`,
-    },
-    form: {
-      success: `C’est noté${_}! Nous vous enverrons les modalités de paiement dans les prochaines semaines.`,
-      note: 'Aucun paiement pour l’instant. Nous recueillons les confirmations et communiquerons les modalités de paiement dans les prochaines semaines.',
-      name: 'Nom complet',
-      email: 'E-mail',
-      membership: 'Adhésion',
-      semester: `Un semestre, 15${_}€`,
-      year: `Année complète, 25${_}€`,
-      hoodie: `Ajouter le hoodie pour 25${_}€${_}?`,
-      yes: 'Oui',
-      no: 'Non',
-      size: 'Taille du hoodie',
-      sizeChoose: 'Choisir une taille',
-      submit: 'Confirmer mon adhésion',
-    },
-  },
-
-  events: {
-    title: 'À venir',
-    e1: { date: 'Vendredi 30 octobre', title: 'Soirée Halloween', text: 'Notre première soirée de l’année. Venez déguisés et rencontrez les équipes.' },
-    e2: { date: 'Tout au long du semestre', title: 'Méridien Sessions', text: `Des ateliers pratiques sur les méthodes de nos équipes projet${_}: études, positionnement, plateformes de marque.` },
-    e3: { date: 'Date à venir', title: 'Networking avec des professionnels', text: 'Une soirée avec des professionnels de marques et d’agences. Les membres sont prioritaires.' },
-  },
-
-  partner: {
-    title: `Votre marque prend <em class="accent">un nouveau cap${_}?</em>`,
-    text: `Une équipe Méridien consacre un semestre entier à votre enjeu${_}: entrer sur le marché français, toucher un nouveau public ou affiner votre positionnement. Vous obtenez des études fraîches et des recommandations d’une équipe qui observe le marché sous de multiples angles.`,
-    f1: '<strong>Un semestre</strong> par projet',
-    f2: '<strong>Une équipe dédiée</strong>, menée par un chef de projet',
-    f3: '<strong>Basés à Reims</strong>, nous travaillons en français et en anglais',
-    form: {
-      success: 'Brief reçu. Un chef de projet revient vers vous très vite.',
-      name: 'Votre nom',
-      company: 'Entreprise',
-      email: 'E-mail',
-      challenge: `Quel est votre enjeu${_}?`,
-      submit: 'Envoyer notre brief',
-    },
+  roles: {
+    pm: 'Responsable de projet',
+    lead: 'Cheffe de projet',
+    president: 'Président',
+    vp: 'Vice-président·e',
+    secretary: 'Secrétaire',
+    treasurer: 'Trésorier·e',
   },
 
   footer: {
@@ -138,6 +54,288 @@ export default {
     w1: 'Ensemble,',
     w2: 'on va',
     w3: 'plus loin.',
-    about: 'Le club de stratégie de marque de NEOMA Business School, à Reims. Fondé en 2026.',
+    about: 'Le club de stratégie de marque à Reims. Des équipes d’étudiants sur de vrais briefs pour de vraies entreprises.',
+    explore: 'Explorer',
+    follow: 'Suivez-nous',
+    contact: 'Contact',
+    legal: 'Mentions légales',
+    privacy: 'Confidentialité',
+    rights: 'Méridien Brand Society. Tous droits réservés.',
+  },
+
+  pages: {
+    home: {
+      title: 'Méridien Brand Society',
+      description: 'Méridien est un club étudiant de stratégie de marque à Reims. Des équipes multiculturelles qui guident les marques vers des marchés inexplorés.',
+      hero: {
+        eyebrow: 'Club de stratégie de marque · Reims',
+        line1: 'Guider les marques',
+        line2: 'vers des marchés inexplorés.',
+        sub1: 'Des étudiants venus de plusieurs continents, sur de vrais briefs pour de vraies entreprises.',
+        sub2: 'Plusieurs regards. Un seul cap.',
+        ctaBrief: 'Confiez-nous un brief',
+        ctaJoin: 'Devenir membre',
+      },
+      manifesto: {
+        title: 'Qui sommes-nous',
+        text: 'Nous venons de plusieurs continents, de l’ingénierie au management. Nous parlons des langues différentes et raisonnons avec des cadres différents. Réunis autour d’un même brief, ces regards produisent une stratégie plus affûtée qu’aucun point de vue ne pourrait atteindre seul.',
+      },
+      projects: {
+        title: 'Ce semestre, nos équipes travaillent avec <em class="accent">de vrais clients.</em>',
+        intro: 'Chaque équipe projet accompagne une entreprise pendant tout le semestre, de l’étude de marché aux recommandations.',
+        all: 'Voir tous les projets',
+        next: {
+          title: `Et si votre marque était <em class="accent">la suivante${_}?</em>`,
+          text: `Arriver en France, toucher un nouveau public ou repenser votre positionnement${_}? Une équipe Méridien peut s’en charger.`,
+          cta: 'Travailler avec nous',
+        },
+      },
+      explore: {
+        title: 'Découvrir <em class="accent">Méridien.</em>',
+        team: { title: 'Équipe', text: 'Le bureau, nos pôles et les équipes projet.' },
+        sessions: { title: 'Sessions & événements', text: 'Des ateliers sur nos méthodes, des soirées entre membres et avec des professionnels.' },
+        membership: { title: 'Adhésion', text: `15${_}€ le semestre. De vrais projets, des formations et un réseau.` },
+        work: { title: 'Travailler avec nous', text: 'Confiez-nous un brief. Une équipe d’étudiants s’y consacre pendant un semestre.' },
+      },
+    },
+
+    projects: {
+      title: 'Projets',
+      description: 'Les projets clients menés par les équipes étudiantes de Méridien : entrée sur le marché, développement d’audience et repositionnement de marque.',
+      hero: {
+        eyebrow: 'Projets',
+        title: 'De vrais clients. <em class="accent">De vrais marchés.</em>',
+        lede: 'Chaque équipe accompagne une entreprise pendant un semestre, de l’étude de marché aux recommandations. Nous ne partageons que ce que nos clients autorisent.',
+      },
+      labels: { brief: 'Le brief', status: 'Où nous en sommes', team: 'L’équipe' },
+      items: {
+        rosy: {
+          type: 'Entrée sur le marché français',
+          meta: 'Alimentation animale · Reims · Oct. 2026 – mars 2027',
+          brief: `Une entreprise chinoise d’alimentation animale qui étudie un lancement en ligne en France${_}: quels clients cibler, quels produits et quels prix mettre en avant, et où vendre.`,
+          status: 'Une première feuille de route a été livrée. Suivront un benchmark des concurrents, une comparaison des plateformes en ligne et une enquête auprès des propriétaires d’animaux en France.',
+        },
+        flaneries: {
+          type: 'Développement d’audience',
+          meta: 'Festival de musique classique · Reims · Depuis l’automne 2026',
+          brief: 'Un festival de musique classique qui veut attirer davantage d’adultes de la fin de vingtaine au début de trentaine. Nous étudions comment ils découvrent les concerts, et ce qui les pousse à réserver ou les en empêche.',
+          status: 'Le public cible est défini. Suivront des entretiens, une enquête et l’analyse du parcours de réservation.',
+        },
+        tea: {
+          type: 'Repositionnement de marque',
+          meta: 'Restaurant · Strasbourg · Depuis novembre 2026',
+          brief: 'Un bar à bubble tea qui propose désormais des raviolis faits maison, sains et abordables, mais que les clients voient encore comme un salon de thé. Nous étudions la perception actuelle de la marque et ce qui peut la distinguer.',
+          status: 'La phase 1, recherche et analyse, est en cours. Un diagnostic de marque est prévu pour la fin du semestre.',
+        },
+        bioli: {
+          type: 'Exploration du marché français',
+          meta: 'Cosmétique · Danemark',
+          brief: `Une marque danoise de soins de la peau qui explore le marché français. Qui est l’acheteur français, et que doit lui dire Bioli pour le convaincre${_}?`,
+          status: 'Plus de détails bientôt.',
+        },
+      },
+      cta: {
+        title: `Et si votre marque était <em class="accent">la suivante${_}?</em>`,
+        text: 'Parlez-nous de votre enjeu. Une équipe peut démarrer au début du prochain semestre.',
+        button: 'Travailler avec nous',
+      },
+    },
+
+    team: {
+      title: 'Équipe',
+      description: 'Les personnes derrière Méridien : le bureau, nos pôles et les équipes projet.',
+      hero: {
+        eyebrow: 'Équipe',
+        title: 'Plusieurs regards. <em class="accent">Un seul cap.</em>',
+        lede: 'Méridien est géré par des étudiants. Voici qui fait quoi.',
+      },
+      bureau: {
+        title: 'Le bureau',
+        text: 'Le bureau dirige l’association et prend les grandes décisions.',
+        others: 'Secrétaire et trésorier·e à venir.',
+      },
+      departments: {
+        title: 'Les pôles',
+        text: 'Cinq pôles font vivre Méridien au quotidien. Leurs membres seront annoncés prochainement.',
+        partnerships: { title: 'Partenariats & relations', text: 'Trouve de nouveaux clients et partenaires, et entretient nos relations avec eux.' },
+        communication: { title: 'Communication', text: 'Anime notre LinkedIn et notre Instagram et raconte nos projets.' },
+        projects: { title: 'Projets', text: 'Coordonne nos projets clients et les équipes qui les mènent chaque semestre.' },
+        events: { title: 'Événements', text: 'Organise les événements de fin de projet, les conférences et les voyages.' },
+        training: { title: 'Formation & innovation', text: 'Tient les membres à jour sur les nouvelles méthodes et l’actualité du secteur.' },
+      },
+      teams: {
+        title: 'Les équipes projet',
+        text: 'Chaque projet client a sa propre équipe de cinq à six étudiants.',
+        more: 'D’autres membres bientôt',
+      },
+    },
+
+    sessions: {
+      title: 'Sessions & événements',
+      description: 'Les ateliers Méridien Sessions, les soirées et les événements de networking de Méridien Brand Society.',
+      hero: {
+        eyebrow: 'Sessions & événements',
+        title: 'Apprendre les méthodes. <em class="accent">Rencontrer les gens.</em>',
+        lede: 'Des ateliers sur notre façon de travailler, des soirées avec des professionnels et des moments ensemble.',
+      },
+      sessions: {
+        title: 'Méridien Sessions',
+        text: 'Des ateliers pratiques sur les méthodes de nos équipes projet. Les membres accèdent aussi aux supports de formation et aux présentations utilisés sur nos projets.',
+        topicsTitle: 'Thèmes',
+        topics: ['Études de marché', 'Positionnement', 'Plateformes de marque'],
+        next: `Prochaines sessions${_}: programme à venir. Suivez-nous sur LinkedIn et Instagram pour les dates.`,
+      },
+      upcoming: {
+        title: 'À venir',
+        networking: { date: 'Date à venir', title: 'Networking avec des professionnels', text: 'Une soirée avec des professionnels de marques et d’agences. Les membres sont prioritaires.' },
+      },
+      past: {
+        title: 'Événements passés',
+        christmas: {
+          date: 'Samedi 28 novembre 2026',
+          title: 'Dîner de Noël',
+          text: 'Un dîner ensemble à Reims, un Secret Santa et une balade au marché de Noël.',
+          posterAlt: `Affiche du dîner de Noël Méridien du 28 novembre${_}: dîner à Reims, Secret Santa, puis marché de Noël`,
+        },
+        halloween: {
+          date: 'Vendredi 30 octobre 2026',
+          title: 'Soirée Halloween',
+          text: 'Notre première soirée de l’année. Les membres sont venus déguisés et ont rencontré les équipes projet.',
+        },
+      },
+    },
+
+    membership: {
+      title: 'Adhésion',
+      description: `Rejoignez Méridien Brand Society${_}: de vrais projets clients, des formations, des événements et un réseau. 15${_}€ le semestre ou 25${_}€ l’année.`,
+      hero: {
+        eyebrow: 'Adhésion',
+        title: 'Rejoindre <em class="accent">Méridien.</em>',
+        lede: 'Méridien fonctionne avec une adhésion officielle. Les membres restent dans l’association et dans le groupe de discussion, et accèdent à tout ce qui suit.',
+      },
+      benefitsTitle: 'Les avantages membres',
+      b1: { title: 'Opportunités de carrière', text: 'Nous recommandons nos membres pour des stages et d’autres postes, selon leur profil, leurs compétences et leur implication.' },
+      b2: { title: 'De vrais projets', text: 'Rejoignez une équipe projet, pilotez un futur projet et travaillez sur de vrais enjeux pour de vraies entreprises.' },
+      b3: { title: 'Les pôles', text: 'Engagez-vous dans les pôles qui font tourner Méridien et aidez le club à grandir.' },
+      b4: { title: 'Méridien Sessions', text: 'Des ateliers, ainsi que les formations, présentations et supports internes que nous utilisons sur nos projets.' },
+      b5: { title: 'Événements et networking', text: 'Des soirées entre membres, et des événements de networking avec des professionnels et des entreprises.' },
+      join: 'Devenir membre',
+      price1: `15${_}€`,
+      label1: 'Un semestre',
+      price2: `25${_}€`,
+      label2: 'Année complète',
+      hoodie: {
+        alt: `Hoodie Méridien bleu marine${_}: petit logo devant, grand logo et inscription Méridien Brand Society au dos`,
+        name: 'Le hoodie Méridien',
+        price: `<s>30${_}€</s> 25${_}€ avec votre adhésion`,
+      },
+      form: {
+        thanksTitle: `C’est noté${_}!`,
+        thanksText: 'Merci de rejoindre Méridien. Nous vous enverrons les modalités de paiement dans les prochaines semaines.',
+        note: 'Aucun paiement pour l’instant. Nous recueillons les confirmations et communiquerons les modalités de paiement dans les prochaines semaines.',
+        name: 'Nom complet',
+        email: 'E-mail',
+        membership: 'Adhésion',
+        semester: `Un semestre, 15${_}€`,
+        year: `Année complète, 25${_}€`,
+        hoodie: `Ajouter le hoodie pour 25${_}€${_}?`,
+        yes: 'Oui',
+        no: 'Non',
+        size: 'Taille du hoodie',
+        sizeChoose: 'Choisir une taille',
+        submit: 'Confirmer mon adhésion',
+      },
+      faq: {
+        title: 'Questions & réponses',
+        items: [
+          { q: `Qui peut adhérer${_}?`, a: 'Tout étudiant qui s’intéresse aux marques, au marketing et à la stratégie, quel que soit son programme ou son parcours.' },
+          { q: `Faut-il de l’expérience en marketing${_}?`, a: 'Non. Nos projets mélangent volontairement les profils, et les Méridien Sessions enseignent les méthodes que nous utilisons.' },
+          { q: `Combien ça coûte${_}?`, a: `15${_}€ pour un semestre ou 25${_}€ pour l’année. Le hoodie Méridien coûte 25${_}€ avec une adhésion au lieu de 30${_}€.` },
+          { q: `Combien de temps faut-il y consacrer${_}?`, a: 'Cela dépend de votre rôle. Les membres d’une équipe projet y passent plus de temps que ceux qui viennent aux sessions et aux événements. Vous en convenez avec votre équipe.' },
+          { q: `Comment rejoindre une équipe projet${_}?`, a: 'Devenez d’abord membre. Des équipes de cinq à six étudiants sont formées chaque semestre, chacune menée par un responsable de projet.' },
+          { q: `Ça se passe en anglais ou en français${_}?`, a: 'Les deux. Nos membres viennent de nombreux pays, et nous travaillons en français et en anglais.' },
+          { q: `Qu’est-ce que j’y gagne${_}?`, a: 'Une vraie expérience client pour votre CV, des recommandations pour des stages, des formations et des événements avec des professionnels.' },
+        ],
+      },
+    },
+
+    work: {
+      title: 'Travailler avec nous',
+      description: 'Confiez un brief à Méridien Brand Society : une équipe d’étudiants travaille un semestre sur votre entrée sur le marché, votre audience ou votre positionnement.',
+      hero: {
+        eyebrow: 'Pour les entreprises',
+        title: `Votre marque prend <em class="accent">un nouveau cap${_}?</em>`,
+        lede: `Une équipe Méridien consacre un semestre entier à votre enjeu${_}: entrer sur le marché français, toucher un nouveau public ou affiner votre positionnement.`,
+      },
+      steps: {
+        title: 'Comment ça marche',
+        s1: { title: 'Présentez-nous votre enjeu', text: 'Envoyez un brief ou réservez un appel. Nous voyons ensemble ce dont vous avez besoin et ce que nous pouvons prendre en charge.' },
+        s2: { title: 'Nous formons votre équipe', text: 'Un responsable de projet et quatre à cinq étudiants travaillent sur votre projet pendant un semestre.' },
+        s3: { title: 'De l’étude aux recommandations', text: 'Étude du marché et du public, puis des constats et des recommandations concrètes.' },
+      },
+      areas: {
+        title: 'Nos domaines',
+        items: ['Entrée sur le marché', 'Développement d’audience', 'Repositionnement de marque', 'Analyse concurrentielle', 'Études consommateurs'],
+      },
+      facts: {
+        f1: '<strong>Un semestre</strong> par projet',
+        f2: '<strong>Une équipe dédiée</strong>, menée par un responsable de projet',
+        f3: '<strong>Basés à Reims</strong>, nous travaillons en français et en anglais',
+      },
+      call: {
+        title: 'Réserver un appel',
+        text: 'Choisissez un créneau et nous vous expliquons comment se déroule un projet.',
+        soon: `La réservation en ligne arrive bientôt. D’ici là, envoyez-nous votre brief ci-dessous en proposant un créneau${_}: nous vous rappelons.`,
+        button: 'Choisir un créneau',
+      },
+      form: {
+        title: 'Envoyez-nous votre brief',
+        thanksTitle: 'Brief reçu.',
+        thanksText: 'Merci. Un responsable de projet revient vers vous très vite.',
+        name: 'Votre nom',
+        company: 'Entreprise',
+        email: 'E-mail',
+        challenge: `Quel est votre enjeu${_}?`,
+        times: `Quand pouvons-nous vous appeler${_}? (facultatif)`,
+        submit: 'Envoyer notre brief',
+      },
+    },
+
+    legal: {
+      title: 'Mentions légales et confidentialité',
+      description: 'Mentions légales et politique de confidentialité du site de Méridien Brand Society.',
+      hero: {
+        eyebrow: 'Mentions légales',
+        title: 'Mentions légales <em class="accent">et confidentialité.</em>',
+        lede: 'Qui publie ce site, qui l’héberge, et comment nous traitons vos données.',
+      },
+      notice: {
+        title: 'Mentions légales',
+        publisherTitle: 'Éditeur',
+        publisher: 'Méridien Brand Society, association étudiante basée à Reims, France.',
+        directorTitle: 'Directeur de la publication',
+        director: 'Marc Sánchez Llopis, Président',
+        contactTitle: 'Contact',
+        hostTitle: 'Hébergement',
+        host: 'Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis. <a href="https://www.netlify.com">netlify.com</a>',
+        ipTitle: 'Propriété intellectuelle',
+        ip: 'Les textes, les visuels et le logo Méridien appartiennent à Méridien Brand Society. Les noms et logos des clients appartiennent à leurs propriétaires respectifs.',
+      },
+      privacy: {
+        title: 'Politique de confidentialité',
+        collectTitle: 'Ce que nous collectons',
+        collect: `Uniquement ce que vous saisissez dans nos formulaires. Formulaire d’adhésion${_}: nom, e-mail, formule, choix et taille du hoodie. Formulaire entreprises${_}: nom, entreprise, e-mail, votre message et vos créneaux d’appel. Nous notons aussi la langue de la page utilisée.`,
+        whyTitle: 'Pourquoi',
+        why: 'Pour gérer les adhésions et les commandes de hoodies, et pour répondre aux entreprises qui nous contactent. Nous ne vendons jamais vos données et ne les utilisons pas à des fins publicitaires.',
+        whoTitle: 'Qui y a accès',
+        who: 'Le bureau de Méridien et les membres qui en ont besoin pour la tâche concernée. Les réponses aux formulaires sont stockées par notre hébergeur, Netlify, aux États-Unis.',
+        keepTitle: 'Durée de conservation',
+        keep: 'Les données d’adhésion pendant la durée de votre adhésion plus un an. Les demandes des entreprises jusqu’à trois ans après notre dernier échange.',
+        rightsTitle: 'Vos droits',
+        rights: 'Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation, en écrivant à {mail}. Vous pouvez aussi saisir la <a href="https://www.cnil.fr">CNIL</a>.',
+        cookiesTitle: 'Cookies',
+        cookies: 'Aucun cookie de suivi ou publicitaire. Nous enregistrons une seule préférence, votre choix de langue, pour que le site s’en souvienne.',
+      },
+    },
   },
 };
