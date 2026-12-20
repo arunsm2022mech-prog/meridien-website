@@ -16,6 +16,7 @@ export default {
     menu: 'Menu',
     close: 'Fermer',
     langLabel: 'Langue',
+    email: 'E-mail',
     backToTop: 'Retour en haut',
     honeypot: 'Laissez ce champ vide',
     sending: 'Envoi…',
@@ -37,6 +38,7 @@ export default {
     sessions: 'Sessions & événements',
     membership: 'Adhésion',
     work: 'Travailler avec nous',
+    join: 'Nous rejoindre',
   },
 
   fab: { join: 'Rejoindre Méridien', work: 'Travailler avec nous' },
@@ -70,10 +72,8 @@ export default {
       description: 'Méridien est un club étudiant de stratégie de marque à Reims. Des équipes multiculturelles qui guident les marques vers des marchés inexplorés.',
       hero: {
         eyebrow: 'Club de stratégie de marque · Reims',
-        line1: 'Guider les marques',
-        line2: 'vers des marchés inexplorés.',
+        title: 'Guider les <em class="accent">marques</em> <br />vers des marchés <em class="accent">inexplorés</em>.',
         sub1: 'Des étudiants venus de plusieurs continents, sur de vrais briefs pour de vraies entreprises.',
-        sub2: 'Plusieurs regards. Un seul cap.',
         ctaBrief: 'Confiez-nous un brief',
         ctaJoin: 'Devenir membre',
       },

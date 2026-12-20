@@ -1,11 +1,9 @@
-import '@fontsource-variable/figtree/wght.css';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/playfair-display/wght-italic.css';
 import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { createLiquid } from './liquid.js';
 import { routes } from './site/routes.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -92,7 +90,7 @@ const toggle = document.querySelector('.nav-toggle');
 const menu = document.getElementById('mobile-menu');
 function closeMenu() {
   if (!menu || menu.hidden) return;
-  menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.textContent = toggle.dataset.menu;
+  menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', toggle.dataset.menu);
   lenis?.start();
   updateFab();
 }
@@ -100,11 +98,18 @@ toggle?.addEventListener('click', () => {
   const open = menu.hidden;
   menu.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.textContent = open ? toggle.dataset.close : toggle.dataset.menu;
+  toggle.setAttribute('aria-label', open ? toggle.dataset.close : toggle.dataset.menu);
   if (open) lenis?.stop(); else lenis?.start();
   updateFab();
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+// Language dropdown: closes on a click elsewhere or Escape
+const langMenu = document.querySelector('.lang-menu');
+document.addEventListener('click', (e) => { if (langMenu?.open && !langMenu.contains(e.target)) langMenu.open = false; });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (langMenu?.open) { langMenu.open = false; langMenu.querySelector('summary').focus(); }
+  closeMenu();
+});
 
 /* ---------- Language switch: remember the choice and keep the visitor's place ---------- */
 // Netlify sends non-French browsers to the English pages. The nf_lang cookie overrides that.
@@ -118,7 +123,7 @@ function currentSection() {
 document.querySelectorAll('.lang-opt, .footer-lang').forEach((a) => {
   a.addEventListener('click', (e) => {
     e.preventDefault();
-    if (a.hasAttribute('aria-current')) return;
+    if (a.hasAttribute('aria-current')) { if (langMenu) langMenu.open = false; return; }
     const secure = location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `nf_lang=${a.dataset.lang}; path=/; max-age=31536000; SameSite=Lax${secure}`;
     const section = currentSection();
@@ -165,25 +170,23 @@ if (fab) {
   updateFab();
 }
 
-/* ---------- Home: liquid hero ---------- */
+/* ---------- Home hero: the horizon rises, then the text comes into focus ---------- */
 const hero = document.querySelector('.hero');
-let liquid = { reveal: 0, scroll: 0 };
-if (hero) {
-  if (root.classList.contains('lite')) hero.classList.add('no-webgl');
-  else liquid = createLiquid(hero.querySelector('.liquid'), { onFail: () => hero.classList.add('no-webgl') });
-}
 
 function introHome() {
-  if (reduced) { liquid.reveal = 1; liquid.redraw?.(); root.classList.remove('slow', 'pre'); return; }
-  gsap.set('.hero-title .line > span', { yPercent: 110 });
-  gsap.set(['.hero-eyebrow', '.hero-sub p', '.hero-ctas'], { autoAlpha: 0, y: 20 });
+  const kicker = document.querySelector('.hero-kicker');
+  if (reduced) { kicker?.classList.add('is-in'); root.classList.remove('slow', 'pre'); return; }
+  const text = ['.hero-kicker', '.hero-title', '.hero-sub', '.hero-ctas', '.hero-pills'];
+  gsap.set(text, { autoAlpha: 0, y: 26, filter: 'blur(8px)' });
+  gsap.set('.hero-photo', { autoAlpha: 0, scale: 1.08 });
+  gsap.set('.hero-horizon', { autoAlpha: 0, yPercent: 14 });
   root.classList.remove('pre');
   const tl = gsap.timeline({ delay: arriving ? 0.3 : 0.05 });
   if (loaderWasShown) tl.add(() => root.classList.remove('slow')).to({}, { duration: 0.3 });
-  tl.to(liquid, { reveal: 1, duration: arriving ? 1.8 : 2.6, ease: 'power2.inOut' })
-    .to('.hero-eyebrow', { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '<0.1')
-    .to('.hero-title .line > span', { yPercent: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out' }, '<0.1')
-    .to(['.hero-sub p', '.hero-ctas'], { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, '<0.45');
+  tl.to('.hero-photo', { autoAlpha: 1, scale: 1, duration: 2.4, ease: 'power2.out' })
+    .to('.hero-horizon', { autoAlpha: 1, yPercent: 0, duration: 2, ease: 'expo.out' }, '<0.1')
+    .add(() => kicker?.classList.add('is-in'), '<0.3')
+    .to(text, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.2, stagger: 0.12, ease: 'power3.out', clearProps: 'filter' }, '<');
 }
 
 function introPage() {
@@ -223,8 +226,11 @@ mm.add({ desktop: '(min-width: 901px)', motion: '(prefers-reduced-motion: no-pre
   if (!motion) return;
 
   if (hero) {
-    gsap.to(liquid, { scroll: 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-inner', { yPercent: -18, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    // depth on scroll: text lifts away, the horizon climbs, the photo lags behind
+    const scrub = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+    gsap.to('.hero-inner', { yPercent: -18, autoAlpha: 0.2, ease: 'none', scrollTrigger: scrub });
+    gsap.to('.hero-horizon', { y: () => -innerHeight * 0.1, scale: 1.06, ease: 'none', scrollTrigger: { ...scrub, invalidateOnRefresh: true } });
+    gsap.to('.hero-photo-pic', { yPercent: 12, ease: 'none', scrollTrigger: { ...scrub } });
   }
 
   const pageHero = document.querySelector('.page-hero');

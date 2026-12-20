@@ -15,7 +15,7 @@ Every push to `main` is built and published by Netlify automatically.
 | English text | `src/i18n/en.js` |
 | Styles (light, dark, print) | `src/style.css` |
 | Animations, page transitions, menu, forms | `src/main.js` |
-| Home hero animation (WebGL) | `src/liquid.js` |
+| Home hero (photo, horizon light, streaks) | `src/site/render.js` (`home`), `src/style.css` (Home hero), `public/hero/` |
 | Images and logos | `public/` |
 | Card photos (home and team page) | `src/site/photos.js` (downloaded at build time) |
 

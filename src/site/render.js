@@ -18,6 +18,7 @@ const icons = {
   linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.22 8h4.56v14H.22V8zm7.5 0h4.37v1.92h.06c.61-1.15 2.1-2.37 4.32-2.37 4.62 0 5.47 3.04 5.47 7v7.45h-4.56v-6.6c0-1.58-.03-3.6-2.2-3.6-2.2 0-2.53 1.72-2.53 3.49V22H7.72V8z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.7" cy="6.3" r="1.35"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  chevron: '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   arrow: '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.8-6.2-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.4-6.8 11.6-6.8 11.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.9" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   check: '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="m15 27 7 7 15-16" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -29,15 +30,25 @@ let photoOk = () => false;
 export function usePhotos(check) { photoOk = check; }
 
 // Decorative (alt=""): the card's own text already says what the photo shows.
-const photo = (group, key, sizes, cls) => {
+const photo = (group, key, sizes, cls, { eager = false } = {}) => {
   if (!photos[group]?.[key] || !photoOk(group, key)) return `<span class="${cls} photo-empty" aria-hidden="true"></span>`;
   const list = photoSizes[group];
   const set = (ext) => list.map((s) => `${photoFile(group, key, s.w, ext)} ${s.w}w`).join(', ');
   const big = list[list.length - 1];
   return `<picture class="${cls}">
             <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}" />
-            <img src="${photoFile(group, key, list[0].w, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="" loading="lazy" decoding="async" />
+            <img src="${photoFile(group, key, list[0].w, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
           </picture>`;
+};
+
+// Home hero: the horizon light is drawn wider than a phone screen so the curve stays gentle.
+const ARC_SIZES = '(max-width: 700px) 1400px, 100vw';
+const heroPreload = () => {
+  const list = photoSizes.hero;
+  const photoLink = photoOk('hero', 'brandwall')
+    ? `\n  <link rel="preload" as="image" type="image/avif" imagesrcset="${list.map((s) => `${photoFile('hero', 'brandwall', s.w, 'avif')} ${s.w}w`).join(', ')}" imagesizes="100vw" fetchpriority="high" />`
+    : '';
+  return `\n  <link rel="preload" as="image" type="image/avif" imagesrcset="/hero/arc-1400.avif 1400w, /hero/arc-2400.avif 2400w" imagesizes="${ARC_SIZES}" />${photoLink}`;
 };
 
 const socials = (cls = 'socials') => `
@@ -120,7 +131,7 @@ function layout(t, lang, page, body, { fab } = {}) {
   <meta property="og:locale:alternate" content="${t.altLocale}" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#051143" />
-  <link rel="icon" type="image/svg+xml" href="/m-mark.svg" />
+  <link rel="icon" type="image/svg+xml" href="/m-mark.svg" />${page === 'home' ? heroPreload() : ''}
   <script>
     /* Before anything paints: page-change curtain, slow-connection mode, and the loader that only shows if loading is slow. */
     (function (d) {
@@ -145,19 +156,25 @@ function layout(t, lang, page, body, { fab } = {}) {
   <a class="skip" href="#main">${t.ui.skip}</a>
 
   <header class="nav">
-    <a class="nav-brand" href="${url(lang, 'home')}" aria-label="${attr(t.ui.home)}">${mark()}<span>Méridien</span></a>
-    <div class="nav-end">
+    <div class="nav-bar">
+      <a class="nav-brand" href="${url(lang, 'home')}" aria-label="${attr(t.ui.home)}">${mark()}<span>Méridien</span></a>
       <nav class="nav-links" aria-label="${attr(t.ui.navLabel)}">
-        ${['projects', 'team', 'sessions', 'membership'].map(navItem).join('\n        ')}
-        <a class="btn btn-spark btn-small" href="${url(lang, 'work')}"${page === 'work' ? ' aria-current="page"' : ''}>${t.nav.work}</a>
+        ${['projects', 'team', 'sessions'].map(navItem).join('\n        ')}
       </nav>
-      <div class="lang" role="group" aria-label="${attr(t.ui.langLabel)}">
-        <a class="lang-opt" href="${url('fr', page)}" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français"${lang === 'fr' ? ' aria-current="true"' : ''}>FR</a>
-        <a class="lang-opt" href="${url('en', page)}" hreflang="en" lang="en" data-lang="en" aria-label="English"${lang === 'en' ? ' aria-current="true"' : ''}>EN</a>
+      <div class="nav-end">
+        <details class="lang-menu">
+          <summary class="nav-pill" aria-label="${attr(t.ui.langLabel)}: ${lang === 'fr' ? 'Français' : 'English'}"><span>${lang.toUpperCase()}</span>${icons.chevron}</summary>
+          <div class="lang-panel">
+            <a class="lang-opt" href="${url('fr', page)}" hreflang="fr" lang="fr" data-lang="fr"${lang === 'fr' ? ' aria-current="true"' : ''}><span>FR</span>Français</a>
+            <a class="lang-opt" href="${url('en', page)}" hreflang="en" lang="en" data-lang="en"${lang === 'en' ? ' aria-current="true"' : ''}><span>EN</span>English</a>
+          </div>
+        </details>
+        <a class="btn btn-glass btn-nav nav-join" href="${url(lang, 'membership')}"${page === 'membership' ? ' aria-current="page"' : ''}>${t.nav.join}</a>
+        <a class="btn btn-spark btn-nav nav-work" href="${url(lang, 'work')}"${page === 'work' ? ' aria-current="page"' : ''}>${t.nav.work}</a>
+        <button class="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="${attr(t.ui.menu)}" data-menu="${attr(t.ui.menu)}" data-close="${attr(t.ui.close)}"><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
       </div>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" data-menu="${attr(t.ui.menu)}" data-close="${attr(t.ui.close)}">${t.ui.menu}</button>
+      <div class="progress" role="progressbar" aria-label="${attr(t.ui.progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
     </div>
-    <div class="progress" role="progressbar" aria-label="${attr(t.ui.progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
   </header>
   <div class="mobile-menu" id="mobile-menu" hidden>
     <nav aria-label="${attr(t.ui.navLabel)}">
@@ -241,22 +258,32 @@ function home(t, lang) {
 
   const body = `
     <section class="hero" id="top">
-      <canvas class="liquid" aria-hidden="true"></canvas>
-      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="hero-stage" aria-hidden="true">
+        <div class="hero-photo">${photo('hero', 'brandwall', '100vw', 'hero-photo-pic', { eager: true })}</div>
+        <div class="hero-wash"></div>
+        <div class="hero-horizon">
+          <picture class="hero-arc">
+            <source type="image/avif" srcset="/hero/arc-1400.avif 1400w, /hero/arc-2400.avif 2400w" sizes="${ARC_SIZES}" />
+            <img src="/hero/arc-1400.webp" srcset="/hero/arc-1400.webp 1400w, /hero/arc-2400.webp 2400w" sizes="${ARC_SIZES}" width="2400" height="1000" alt="" fetchpriority="high" />
+          </picture>
+          <span class="hero-sheen is-left"></span>
+          <span class="hero-sheen is-right"></span>
+          <span class="hero-flare"></span>
+        </div>
+      </div>
       <div class="hero-inner">
-        <p class="hero-eyebrow">${h.hero.eyebrow}</p>
-        <h1 class="hero-title">
-          <span class="line"><span>${h.hero.line1}</span></span>
-          <span class="line"><span><em class="accent">${h.hero.line2}</em></span></span>
-        </h1>
-        <div class="hero-sub">
-          <p>${h.hero.sub1}</p>
-          <p>${h.hero.sub2}</p>
-        </div>
+        <p class="hero-kicker">${h.hero.eyebrow}</p>
+        <h1 class="hero-title">${h.hero.title}</h1>
+        <p class="hero-sub">${h.hero.sub1}</p>
         <div class="hero-ctas">
-          <a class="btn btn-spark magnetic" href="${url(lang, 'work')}">${h.hero.ctaBrief}</a>
-          <a class="btn btn-ghost" href="${url(lang, 'membership')}">${h.hero.ctaJoin}</a>
+          <a class="btn btn-glass btn-lg" href="${url(lang, 'membership')}">${h.hero.ctaJoin}</a>
+          <a class="btn btn-spark btn-lg magnetic" href="${url(lang, 'work')}">${h.hero.ctaBrief}</a>
         </div>
+        <ul class="hero-pills">
+          <li><a class="glass-pill" href="${contact.linkedin}" target="_blank" rel="noopener"><span class="pill-icon">${icons.linkedin}</span>LinkedIn</a></li>
+          <li><a class="glass-pill" href="${contact.instagram}" target="_blank" rel="noopener"><span class="pill-icon">${icons.instagram}</span>Instagram</a></li>
+          <li><a class="glass-pill" href="mailto:${contact.email}"><span class="pill-icon">${icons.mail}</span>${t.ui.email}</a></li>
+        </ul>
       </div>
     </section>
 

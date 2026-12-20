@@ -8,9 +8,14 @@
 export const photoSizes = {
   dept: [{ w: 480, h: 320 }, { w: 960, h: 640 }], // Team page, department cards (3:2)
   explore: [{ w: 480, h: 600 }, { w: 800, h: 1000 }], // Home page, explore cards (4:5)
+  hero: [{ w: 960, h: 640 }, { w: 1600, h: 1067 }, { w: 2400, h: 1600 }], // Home hero, full screen (3:2)
 };
 
 export const photos = {
+  // Downloaded in black and white (sat -100): the site tints it navy.
+  hero: {
+    brandwall: { id: 'photo-1613759612065-d5971d32ca49', by: 'Brands&People', page: 'https://unsplash.com/photos/8ryz8T0bWx4', crop: null, params: { sat: -100 } },
+  },
   dept: {
     partnerships: { id: 'photo-1638262052640-82e94d64664a', by: 'Rock Staar', page: 'https://unsplash.com/photos/NzIV4vOBA7s', crop: 'entropy' },
     communication: { id: 'photo-1690883793939-f8cca2f28ee0', by: 'Julian', page: 'https://unsplash.com/photos/0I21xHfgw0E', crop: 'entropy' },

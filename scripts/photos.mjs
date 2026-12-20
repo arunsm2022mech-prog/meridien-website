@@ -16,6 +16,7 @@ const fileUrl = (path) => new URL(`${PUBLIC.pathname}${path}`, 'file://');
 const source = (p, size, fmt) => {
   const q = new URLSearchParams({ w: size.w, h: size.h, fit: 'crop', fm: fmt.ext, q: fmt.q });
   if (p.crop) q.set('crop', p.crop);
+  for (const [k, v] of Object.entries(p.params || {})) q.set(k, v);
   return `https://images.unsplash.com/${p.id}?${q}`;
 };
 

@@ -13,6 +13,7 @@ export default {
     menu: 'Menu',
     close: 'Close',
     langLabel: 'Language',
+    email: 'Email',
     backToTop: 'Back to top',
     honeypot: 'Leave this empty',
     sending: 'Sending…',
@@ -34,6 +35,7 @@ export default {
     sessions: 'Sessions & Events',
     membership: 'Membership',
     work: 'Work with us',
+    join: 'Join us',
   },
 
   fab: { join: 'Join Méridien', work: 'Work with us' },
@@ -67,10 +69,8 @@ export default {
       description: 'Méridien is a student brand strategy club in Reims. Multicultural teams helping brands navigate uncharted markets.',
       hero: {
         eyebrow: 'Brand strategy club · Reims',
-        line1: 'Helping brands navigate',
-        line2: 'uncharted markets.',
+        title: 'Helping <em class="accent">brands</em> navigate <br /><em class="accent">uncharted</em> markets.',
         sub1: 'Students from several continents, working on real briefs for real companies.',
-        sub2: 'Many perspectives. One direction.',
         ctaBrief: 'Bring us a brief',
         ctaJoin: 'Become a member',
       },
