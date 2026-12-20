@@ -79,7 +79,7 @@ export default {
       },
       manifesto: {
         title: 'Qui sommes-nous',
-        text: 'Nous venons de plusieurs continents, de l’ingénierie au management. Nous parlons des langues différentes et raisonnons avec des cadres différents. Réunis autour d’un même brief, ces regards produisent une stratégie plus affûtée qu’aucun point de vue ne pourrait atteindre seul.',
+        text: 'Nous venons de <em class="accent">plusieurs continents</em>, de l’ingénierie au management. Nous parlons des langues différentes et raisonnons avec des <em class="accent">cadres différents.</em> Réunis autour d’un même brief, ces regards produisent une <em class="accent">stratégie plus affûtée</em> qu’aucun point de vue ne pourrait atteindre seul.',
       },
       projects: {
         title: 'Ce semestre, nos équipes travaillent avec <em class="accent">de vrais clients.</em>',

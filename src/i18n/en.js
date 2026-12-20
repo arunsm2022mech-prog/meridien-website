@@ -76,7 +76,7 @@ export default {
       },
       manifesto: {
         title: 'Who we are',
-        text: 'We come from several continents, from engineering to management. We speak different languages and think in different frameworks. Put those views around one brief and you get sharper strategy than any single perspective could reach.',
+        text: 'We come from <em class="accent">several continents</em>, from engineering to management. We speak different languages and think in <em class="accent">different frameworks.</em> Put those views around one brief and you get <em class="accent">sharper strategy</em> than any single perspective could reach.',
       },
       projects: {
         title: 'This semester, our teams work with <em class="accent">real clients.</em>',

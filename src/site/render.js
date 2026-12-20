@@ -290,7 +290,8 @@ function home(t, lang) {
     </section>
 
     <section class="manifesto" aria-labelledby="manifesto-title">
-      <h2 id="manifesto-title" class="visually-hidden">${h.manifesto.title}</h2>
+      <span class="manifesto-line" aria-hidden="true"></span>
+      <h2 id="manifesto-title" class="hero-kicker manifesto-kicker">${h.manifesto.title}</h2>
       <p class="manifesto-text">${h.manifesto.text}</p>
     </section>
 

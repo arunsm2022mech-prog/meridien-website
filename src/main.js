@@ -312,22 +312,32 @@ if (!reduced) {
   });
 }
 
-/* ---------- Manifesto: words ink in as you read ---------- */
+/* ---------- Manifesto: the meridian line draws down from the hero, then words ink in as you read ----------
+   Key phrases (in <em>) are set in the italic serif and light up orange. */
 const mText = document.querySelector('.manifesto-text');
-if (mText && !reduced) {
-  const words = mText.textContent.trim().split(/\s+/);
-  mText.setAttribute('aria-label', mText.textContent.trim());
-  mText.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+if (mText) {
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const wrap = (text, cls) => text.split(/(\s+)/).map((t) => (!t || /^\s+$/.test(t) ? t : `<span class="${cls}">${esc(t)}</span>`)).join('');
+  mText.innerHTML = [...mText.childNodes].map((n) => wrap(n.textContent, n.nodeType === 3 ? 'w' : 'w acc')).join('');
   const spans = mText.querySelectorAll('.w');
-  ScrollTrigger.create({
-    trigger: mText, start: 'top 80%', end: 'bottom 45%', scrub: true,
-    onUpdate: (self) => {
-      const n = Math.round(self.progress * spans.length);
-      spans.forEach((s, i) => s.classList.toggle('on', i < n));
-    },
-  });
-} else if (mText) {
-  mText.querySelectorAll('.w').forEach((s) => s.classList.add('on'));
+  const kicker = document.querySelector('.manifesto-kicker');
+  if (reduced) {
+    spans.forEach((s) => s.classList.add('on'));
+    kicker?.classList.add('is-in');
+  } else {
+    gsap.fromTo('.manifesto-line', { scaleY: 0 }, {
+      scaleY: 1, ease: 'none',
+      scrollTrigger: { trigger: '.manifesto', start: 'top 92%', end: 'top 40%', scrub: true },
+    });
+    ScrollTrigger.create({ trigger: '.manifesto', start: 'top 55%', once: true, onEnter: () => kicker?.classList.add('is-in') });
+    ScrollTrigger.create({
+      trigger: mText, start: 'top 78%', end: 'bottom 55%', scrub: true,
+      onUpdate: (self) => {
+        const n = Math.round(self.progress * spans.length);
+        spans.forEach((s, i) => s.classList.toggle('on', i < n));
+      },
+    });
+  }
 }
 
 /* ---------- Magnetic primary button ---------- */
