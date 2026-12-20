@@ -257,20 +257,20 @@ ul, ol { margin: 0; padding: 0; }
 .hero-stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 /* the photo is shown in black and white and tinted navy, so it always matches the brand */
 .hero-photo {
-  position: absolute; inset: 0; isolation: isolate; background: #0b1c63;
+  position: absolute; inset: 0; isolation: isolate; background: #081a5a;
   -webkit-mask-image: linear-gradient(#000 68%, transparent 100%); mask-image: linear-gradient(#000 68%, transparent 100%);
 }
 .hero-photo-pic, .hero-photo-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-photo-pic img {
   object-fit: cover; object-position: 50% 42%;
-  mix-blend-mode: luminosity; opacity: .52; filter: contrast(1.15) brightness(.9);
+  mix-blend-mode: luminosity; opacity: .4; filter: contrast(1.1) brightness(.82) blur(1.5px);
   animation: hero-drift 28s ease-in-out infinite alternate;
 }
 @keyframes hero-drift { from { transform: scale(1.04); } to { transform: scale(1.12) translate3d(-1.2%, -1%, 0); } }
 .hero-wash {
   position: absolute; inset: 0;
   background:
-    radial-gradient(52% 44% at 50% 58%, rgba(2,10,46,.66) 0%, rgba(2,10,46,.3) 62%, rgba(2,10,46,0) 100%),
+    radial-gradient(52% 44% at 50% 58%, rgba(2,10,46,.72) 0%, rgba(2,10,46,.34) 62%, rgba(2,10,46,0) 100%),
     linear-gradient(180deg, rgba(2,10,46,.82) 0%, rgba(2,10,46,.3) 18%, rgba(2,10,46,.05) 32%, rgba(2,10,46,.12) 62%, rgba(2,10,46,.92) 100%);
 }
 /* The horizon: our sunrise arc, screen-blended so its black background disappears.
@@ -286,20 +286,20 @@ ul, ol { margin: 0; padding: 0; }
   position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
   background: url(/hero/arc-1400.webp) center / 100% 100% no-repeat;
   background-image: image-set(url(/hero/arc-1400.avif) type("image/avif"), url(/hero/arc-1400.webp) type("image/webp"));
-  filter: contrast(2.6) brightness(1.25) saturate(1.1);
-  -webkit-mask: linear-gradient(100deg, transparent 44%, #000 49.2%, transparent 54.4%) 100% 0 / 300% 100% no-repeat;
-          mask: linear-gradient(100deg, transparent 44%, #000 49.2%, transparent 54.4%) 100% 0 / 300% 100% no-repeat;
+  filter: contrast(1.9) brightness(1.75) saturate(.9);
+  -webkit-mask: linear-gradient(100deg, transparent 47.2%, #000 49.2%, transparent 51.2%) 100% 0 / 300% 100% no-repeat;
+          mask: linear-gradient(100deg, transparent 47.2%, #000 49.2%, transparent 51.2%) 100% 0 / 300% 100% no-repeat;
   animation: sheen-left 8s cubic-bezier(.33, 0, .2, 1) 1.6s infinite;
 }
 .hero-sheen.is-right { -webkit-mask-position: 0 0; mask-position: 0 0; animation-name: sheen-right; }
 @keyframes sheen-left {
   0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; }
-  10%, 40% { opacity: .9; }
+  10%, 40% { opacity: 1; }
   50%, 100% { -webkit-mask-position: 50% 0; mask-position: 50% 0; opacity: 0; }
 }
 @keyframes sheen-right {
   0% { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 0; }
-  10%, 40% { opacity: .9; }
+  10%, 40% { opacity: 1; }
   50%, 100% { -webkit-mask-position: 50% 0; mask-position: 50% 0; opacity: 0; }
 }
 .hero-flare {
