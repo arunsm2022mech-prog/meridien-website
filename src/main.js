@@ -189,24 +189,63 @@ function introHome() {
     .to(text, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.2, stagger: 0.12, ease: 'power3.out', clearProps: 'filter' }, '<');
 }
 
+// Inner pages: same entrance as the home hero, without the photo
 function introPage() {
   root.classList.remove('slow');
-  if (reduced) { root.classList.remove('pre'); return; }
-  gsap.from(['.page-hero .eyebrow', '.page-title', '.page-lede'], {
-    autoAlpha: 0, y: 34, duration: 1, stagger: 0.1, ease: 'expo.out', delay: arriving ? 0.3 : 0.05,
-    onStart: () => root.classList.remove('pre'),
-  });
+  const kicker = document.querySelector('.page-hero .hero-kicker');
+  if (reduced) { kicker?.classList.add('is-in'); root.classList.remove('pre'); return; }
+  const text = ['.page-hero .hero-kicker', '.page-title', '.page-lede'];
+  gsap.set(text, { autoAlpha: 0, y: 26, filter: 'blur(8px)' });
+  gsap.set('.page-horizon', { autoAlpha: 0, yPercent: 14 });
+  root.classList.remove('pre');
+  gsap.timeline({ delay: arriving ? 0.3 : 0.05 })
+    .to('.page-horizon', { autoAlpha: 1, yPercent: 0, duration: 1.8, ease: 'expo.out' })
+    .add(() => kicker?.classList.add('is-in'), '<0.2')
+    .to(text, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: 0.1, ease: 'power3.out', clearProps: 'filter' }, '<');
 }
 
 const start = () => (hero ? introHome() : introPage());
 if (document.fonts?.ready) document.fonts.ready.then(start); else start();
+
+/* ---------- Home: expanding tiles ----------
+   Mouse: the tile under the pointer opens; leaving the row closes it. Click, tap or keyboard focus also opens a tile;
+   a click on a tile that is already open follows its link. On phones the first tile starts open. */
+const tileRow = document.querySelector('.tiles');
+if (tileRow) {
+  const tiles = [...tileRow.querySelectorAll('.tile')];
+  const stacked = matchMedia('(max-width: 900px)');
+  const open = (tile) => {
+    tiles.forEach((t) => t.classList.toggle('is-active', t === tile));
+    tileRow.classList.toggle('has-active', Boolean(tile));
+  };
+  let openAtPress = null; // the tile that was already open when the finger or mouse went down
+  tiles.forEach((tile) => {
+    const link = tile.querySelector('.tile-link');
+    tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !stacked.matches) open(tile); });
+    tile.addEventListener('pointerdown', () => { openAtPress = tile.classList.contains('is-active') ? tile : null; });
+    link.addEventListener('focus', () => open(tile));
+    link.addEventListener('click', (e) => {
+      // A tap focuses the link (which opens it) just before the click, so judge by the state at press time.
+      // Keyboard Enter (detail 0) has no press: it opens on focus, so Enter follows the link.
+      const wasOpen = e.detail > 0 ? openAtPress === tile : tile.classList.contains('is-active');
+      if (wasOpen) return; // already open: go to the page
+      e.preventDefault();
+      open(tile);
+    });
+  });
+  tileRow.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !stacked.matches) open(null); });
+  tileRow.addEventListener('focusout', (e) => { if (!tileRow.contains(e.relatedTarget) && !stacked.matches) open(null); });
+  const reset = () => open(stacked.matches ? tiles[0] : null);
+  reset();
+  stacked.addEventListener('change', reset);
+}
 
 /* ---------- Scroll reveals for cards and sections ---------- */
 const revealEls = gsap.utils.toArray('[data-reveal]');
 if (!reduced && revealEls.length) {
   const els = revealEls;
   // Card photos start zoomed in and settle as their card appears (hover zoom uses CSS `scale`, so the two don't clash).
-  const photosIn = (list) => list.flatMap((el) => [...el.querySelectorAll('.explore-media img, .dept-media img')]);
+  const photosIn = (list) => list.flatMap((el) => [...el.querySelectorAll('.tile-media img, .dept-media img')]);
   gsap.set(els, { autoAlpha: 0, y: 40 });
   gsap.set(photosIn(els), { scale: 1.18 });
   ScrollTrigger.batch(els, {
@@ -236,7 +275,7 @@ mm.add({ desktop: '(min-width: 901px)', motion: '(prefers-reduced-motion: no-pre
   const pageHero = document.querySelector('.page-hero');
   if (pageHero) {
     gsap.to('.page-hero-inner', { yPercent: -12, autoAlpha: 0.35, ease: 'none', scrollTrigger: { trigger: pageHero, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.meridians', { rotate: 18, ease: 'none', scrollTrigger: { trigger: pageHero, start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.page-horizon', { y: () => -innerHeight * 0.08, scale: 1.05, ease: 'none', scrollTrigger: { trigger: pageHero, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
   }
 
   // home projects: horizontal journey on desktop

@@ -37,12 +37,10 @@ const photo = (group, key, sizes, cls, { eager = false } = {}) => {
   const big = list[list.length - 1];
   return `<picture class="${cls}">
             <source type="image/avif" srcset="${set('avif')}" sizes="${sizes}" />
-            <img src="${photoFile(group, key, list[0].w, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
+            <img src="${photoFile(group, key, list[0].w, 'webp')}" srcset="${set('webp')}" sizes="${sizes}" width="${big.w}" height="${big.h}" alt=""${photos[group][key].focus ? ` style="object-position:${photos[group][key].focus}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
           </picture>`;
 };
 
-// Home hero: the horizon light is drawn wider than a phone screen so the curve stays gentle.
-const ARC_SIZES = '(max-width: 700px) 1400px, 100vw';
 const heroPreload = () => {
   const list = photoSizes.hero;
   const photoLink = photoOk('hero', 'brandwall')
@@ -57,24 +55,25 @@ const socials = (cls = 'socials') => `
     <li><a href="${contact.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${icons.instagram}<span>Instagram</span></a></li>
   </ul>`;
 
-// Decorative globe of meridians for page headers: ellipses turn like a slowly spinning globe.
-const meridians = `
-  <svg class="meridians" viewBox="0 0 400 400" aria-hidden="true">
-    <circle class="m-outline" cx="200" cy="200" r="170" />
-    <line class="m-axis" x1="200" y1="30" x2="200" y2="370" />
-    <ellipse class="m-eq" cx="200" cy="200" rx="170" ry="34" />
-    <g class="m-turn" style="--d:0s"><ellipse cx="200" cy="200" rx="170" ry="170" /></g>
-    <g class="m-turn" style="--d:-3s"><ellipse cx="200" cy="200" rx="170" ry="170" /></g>
-    <g class="m-turn" style="--d:-6s"><ellipse cx="200" cy="200" rx="170" ry="170" /></g>
-    <g class="m-turn" style="--d:-9s"><ellipse cx="200" cy="200" rx="170" ry="170" /></g>
-    <circle class="m-spark" cx="370" cy="200" r="7" />
-  </svg>`;
+// The horizon: our sunrise arc plus two light streaks that meet at the top (CSS in "Home hero").
+// The horizon is drawn wider than a phone screen so the curve stays gentle.
+const ARC_SIZES = '(max-width: 700px) 1400px, 100vw';
+const horizon = (cls = '') => `
+        <div class="hero-horizon ${cls}" aria-hidden="true">
+          <picture class="hero-arc">
+            <source type="image/avif" srcset="/hero/arc-1400.avif 1400w, /hero/arc-2400.avif 2400w" sizes="${ARC_SIZES}" />
+            <img src="/hero/arc-1400.webp" srcset="/hero/arc-1400.webp 1400w, /hero/arc-2400.webp 2400w" sizes="${ARC_SIZES}" width="2400" height="1000" alt="" fetchpriority="high" />
+          </picture>
+          <span class="hero-sheen is-left"></span>
+          <span class="hero-sheen is-right"></span>
+          <span class="hero-flare"></span>
+        </div>`;
 
 const pageHero = (h) => `
   <section class="page-hero" id="top">
-    ${meridians}
+    ${horizon('page-horizon')}
     <div class="wrap page-hero-inner">
-      <p class="eyebrow">${h.eyebrow}</p>
+      <p class="hero-kicker">${h.eyebrow}</p>
       <h1 class="page-title">${h.title}</h1>
       ${h.lede ? `<p class="page-lede">${h.lede}</p>` : ''}
     </div>
@@ -154,6 +153,7 @@ function layout(t, lang, page, body, { fab } = {}) {
   <div class="curtain" aria-hidden="true">${mark('curtain-mark')}</div>
 
   <a class="skip" href="#main">${t.ui.skip}</a>
+  <div class="progress" role="progressbar" aria-label="${attr(t.ui.progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 
   <header class="nav">
     <div class="nav-bar">
@@ -173,7 +173,6 @@ function layout(t, lang, page, body, { fab } = {}) {
         <a class="btn btn-spark btn-nav nav-work" href="${url(lang, 'work')}"${page === 'work' ? ' aria-current="page"' : ''}>${t.nav.work}</a>
         <button class="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="${attr(t.ui.menu)}" data-menu="${attr(t.ui.menu)}" data-close="${attr(t.ui.close)}"><span class="burger" aria-hidden="true"><i></i><i></i></span></button>
       </div>
-      <div class="progress" role="progressbar" aria-label="${attr(t.ui.progress)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
     </div>
   </header>
   <div class="mobile-menu" id="mobile-menu" hidden>
@@ -248,28 +247,31 @@ function home(t, lang) {
         </article>`;
   }).join('');
 
-  const card = (id, n) => `
-        <a class="explore-card" href="${url(lang, id)}" data-reveal>
-          ${photo('explore', id, '(min-width: 1181px) 25vw, (min-width: 561px) 50vw, 100vw', 'explore-media')}
-          <span class="explore-top"><span class="explore-num">0${n}</span>${icons.arrow}</span>
-          <h3><span>${h.explore[id].title}</span></h3>
-          <p>${h.explore[id].text}</p>
-        </a>`;
+  // Expanding tiles: hover or click one to open it (tap on phones); the open one links to its page.
+  const tile = (id) => {
+    const e = h.explore[id];
+    return `
+          <li class="tile">
+            <a class="tile-link" href="${url(lang, id)}">
+              ${photo('explore', id, '(min-width: 901px) 55vw, 100vw', 'tile-media')}
+              <span class="tile-scrim" aria-hidden="true"></span>
+              <span class="tile-compact" aria-hidden="true"><span>${e.title}</span>${icons.chevron}</span>
+              <span class="tile-detail">
+                <span class="tile-kicker">${e.kicker}</span>
+                <span class="tile-title">${e.title}</span>
+                <span class="tile-text">${e.text}</span>
+                <span class="tile-cta">${h.explore.cta}${icons.arrow}</span>
+              </span>
+            </a>
+          </li>`;
+  };
 
   const body = `
     <section class="hero" id="top">
       <div class="hero-stage" aria-hidden="true">
         <div class="hero-photo">${photo('hero', 'brandwall', '100vw', 'hero-photo-pic', { eager: true })}</div>
         <div class="hero-wash"></div>
-        <div class="hero-horizon">
-          <picture class="hero-arc">
-            <source type="image/avif" srcset="/hero/arc-1400.avif 1400w, /hero/arc-2400.avif 2400w" sizes="${ARC_SIZES}" />
-            <img src="/hero/arc-1400.webp" srcset="/hero/arc-1400.webp 1400w, /hero/arc-2400.webp 2400w" sizes="${ARC_SIZES}" width="2400" height="1000" alt="" fetchpriority="high" />
-          </picture>
-          <span class="hero-sheen is-left"></span>
-          <span class="hero-sheen is-right"></span>
-          <span class="hero-flare"></span>
-        </div>
+        ${horizon()}
       </div>
       <div class="hero-inner">
         <p class="hero-kicker">${h.hero.eyebrow}</p>
@@ -311,12 +313,16 @@ function home(t, lang) {
 
     <section class="explore" aria-labelledby="explore-title">
       <div class="wrap">
-        <h2 id="explore-title" class="section-title">${h.explore.title}</h2>
-        <div class="explore-grid">${card('team', 1)}${card('sessions', 2)}${card('membership', 3)}${card('work', 4)}
+        <div class="explore-head" data-reveal>
+          <p class="hero-kicker">${h.explore.kicker}</p>
+          <h2 id="explore-title" class="section-title">${h.explore.title}</h2>
+          <p class="explore-lede">${h.explore.lede}</p>
         </div>
+        <ul class="tiles" data-reveal>${['team', 'sessions', 'membership', 'work'].map(tile).join('')}
+        </ul>
       </div>
     </section>`;
-  return layout(t, lang, 'home', body, { fab: { href: url(lang, 'membership'), label: t.fab.join } });
+  return layout(t, lang, 'home', body, { fab: { href: url(lang, 'membership'), label: t.fab.join, hideWhen: '.explore' } });
 }
 
 function projectsPage(t, lang) {
